@@ -261,8 +261,10 @@
       <div class="sub">
         A GF(2⁸) wide-trail SPN with encrypt-then-MAC. The passphrase is never hashed directly:
         the key comes from φ-ROMix v2, a memory-hard KDF (7.5 MB buffer, 121,393
-        randomly-addressed mixing rounds, ≈46 ms per derivation in this build) built on
-        standard ChaCha quarter-rounds at 14 rounds. Salted per session below.
+        randomly-addressed mixing rounds, ≈46 ms per derivation in this build). Its stream
+        core is ChaCha-shaped: the quarter-round rotations are the standard ones, but the
+        state constants and the 14-round count are our own derivation, so published ChaCha
+        test vectors and analysis do not transfer unchanged. Salted per session below.
       </div>
       <div class="cx-out" id="cipherSalt" style="margin-bottom:14px"></div>
       <div class="cx-field"><label>Message</label><input type="text" id="cipherMsg" value="the quick brown fox"></div>
