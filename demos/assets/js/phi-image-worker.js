@@ -16,8 +16,13 @@
 
 let modulePromise = null;
 
+const _ver = (() => { try { return new URL(import.meta.url).search || ''; } catch (e) { return ''; } })();
+
 async function getModule() {
-  if (!modulePromise) modulePromise = import('../wasm/phi_image_codec.js').then((m) => m.default());
+  if (!modulePromise) {
+    modulePromise = import('../wasm/phi_image_codec.js' + _ver).then((m) =>
+      m.default(_ver ? { locateFile: (p, prefix) => prefix + p + _ver } : undefined));
+  }
   return modulePromise;
 }
 

@@ -24,7 +24,8 @@ const _pending = new Map();
 
 function getWorker() {
   if (!_worker) {
-    _worker = new Worker(new URL('./phi-image-worker.js', import.meta.url), { type: 'module' });
+    const ver = (() => { try { return new URL(import.meta.url).search || ''; } catch (e) { return ''; } })();
+    _worker = new Worker(new URL('./phi-image-worker.js' + ver, import.meta.url), { type: 'module' });
     _worker.onmessage = (e) => {
       const m = e.data;
       const p = _pending.get(m.id);

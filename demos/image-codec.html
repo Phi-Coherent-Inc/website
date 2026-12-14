@@ -14,10 +14,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#C9A830">
 <script>try{if(localStorage.getItem('phi-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script src="/assets/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/demo.css?v=20260624">
+<link rel="stylesheet" href="assets/demo.css?v=20261214">
 <style>
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 60px; }
   .lede { font: 400 16px/1.65 Newsreader, serif; color: var(--text); max-width: 70ch; margin: 26px 0 6px; }
@@ -91,6 +92,8 @@
 
   .foot { font: 400 12.5px/1.6 Inter, sans-serif; color: var(--text-dim); margin-top: 22px; }
   .foot code { font: 500 12px ui-monospace, monospace; color: var(--text-muted); }
+  .verify-box { margin-top: 12px; padding: 10px 13px; border-radius: 9px; background: var(--surface); border: 1px solid var(--gold-border); font: 400 11.5px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--text-dim); word-break: break-all; }
+  .verify-box b { color: var(--gold-dim); font-weight: 600; }
   .status { font: 400 13px Inter, sans-serif; color: var(--text-muted); margin: 10px 0 0; }
   @media (max-width: 560px) { .barrow { grid-template-columns: 66px 1fr; } .barval { grid-column: 2; text-align: right; } }
 </style>
@@ -102,7 +105,7 @@
 
 <div class="wrap">
   <p class="lede">The φCoherent image codec is <b>lossless</b>: it shrinks an image with no change to a single pixel. Here it runs in your browser against an <b>optimized PNG</b>, the universal lossless image format, on the exact same pixels. Pick a photo or drop in your own, then compare the decoded reconstruction to the original and see for yourself that nothing was lost.</p>
-  <p class="sub"><span class="privacy">Everything runs locally via WebAssembly. Nothing you load is uploaded.</span> &nbsp;The PNG baseline is fully optimized (adaptive filtering, maximal deflate), not the browser's weaker default, so the comparison is fair. On the Kodak and CLIC photographic corpora the φ codec is around 30% smaller than an optimized PNG and a few percent smaller than WebP-lossless. It trades encode speed for ratio.</p>
+  <p class="sub"><span class="privacy">Everything runs locally via WebAssembly. Nothing you load is uploaded.</span> &nbsp;The PNG baseline is fully optimized (adaptive filtering, maximal deflate), not the browser's weaker default, so the comparison is fair. With Lossless v2 (exact RCT domain bounds and Fibonacci-hashed logistic mixing), the φ codec averages 8.399 bpp on Kodak-24 — beating both optimized PNG and JPEG-XL lossless on all 24 images. It trades encode speed for ratio.</p>
 
   <div class="panel">
     <h2>1 · Choose an image</h2>
@@ -162,17 +165,18 @@
     </div>
   </div>
 
-  <p class="foot">The φ result is computed live in <code>phi-compress-image</code> (WebAssembly), the same codec we ship, at quality&nbsp;1 (lossless). The PNG baseline is encoded in your own browser from the identical pixels with <code>UPNG.js</code> (adaptive per-row filtering and maximal deflate); it is a fully lossless, optimized PNG that lands within a few percent of <code>optipng</code> and <code>zopflipng</code>, well below the browser's default <code>canvas.toBlob</code> PNG. Sizes are the compressed payload for each codec versus the raw RGB pixels. Large images are scaled to fit before encoding so the demo stays responsive. The φ codec is optimized for size, not throughput. Sample photos are from the Unsplash and CLIC open image sets.</p>
+  <p class="foot">The φ result is computed live in <code>phi-compress-image</code> (WebAssembly, Lossless v2), the same codec we ship, at quality&nbsp;1 (lossless). The PNG baseline is encoded in your own browser from the identical pixels with <code>UPNG.js</code> (adaptive per-row filtering and maximal deflate); it is a fully lossless, optimized PNG that lands within a few percent of <code>optipng</code> and <code>zopflipng</code>, well below the browser's default <code>canvas.toBlob</code> PNG. Sizes are the compressed payload for each codec versus the raw RGB pixels. Large images are scaled to fit before encoding so the demo stays responsive. The φ codec is optimized for size, not throughput. Sample photos are from the Unsplash and CLIC open image sets.</p>
+  <div class="verify-box"><b>Verify phi_image_codec.wasm</b> (built with emcc 3.1.61)<br><b>SHA-256:</b> 23fa7516a4413c6868bfeaff19e6fe65c293eaa669ab013bfb87e8bda46b356b<br><b>φHash(q=2):</b> 819f57b557bb6a54d5559851a33db76973e92c1d375b9dfc36f6ab6afeb5b74e584de436fe9592e20f6e0b7a2d5c6ee69d512c9b212a36e9d3db5033da57da65d21cccd36030fa139c9c3538</div>
 </div>
 
-<script src="assets/demo-header.js?v=20260624"></script>
+<script src="assets/demo-header.js?v=20261214"></script>
 <!-- Optimized lossless PNG baseline: pako (deflate) + UPNG.js (adaptive PNG
      filtering). Classic scripts so they attach to the global scope; loaded
      before the module so window.UPNG is ready. Both MIT-licensed. -->
-<script src="assets/js/vendor/pako.min.js?v=20260624"></script>
-<script src="assets/js/vendor/UPNG.js?v=20260624"></script>
+<script src="assets/js/vendor/pako.min.js?v=20261214"></script>
+<script src="assets/js/vendor/UPNG.js?v=20261214"></script>
 <script type="module">
-import { ready, PhiImage, rgbaToRgb, rgbToRgba } from './assets/js/phi-image.js?v=20260624';
+import { ready, PhiImage, rgbaToRgb, rgbToRgba } from './assets/js/phi-image.js?v=20261214';
 
 const $ = (id) => document.getElementById(id);
 let codecReady = false;

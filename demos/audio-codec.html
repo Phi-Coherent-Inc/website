@@ -14,10 +14,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#C9A830">
 <script>try{if(localStorage.getItem('phi-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script src="/assets/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/demo.css?v=20260623">
+<link rel="stylesheet" href="assets/demo.css?v=20261214">
 <style>
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 60px; }
   .lede { font: 400 16px/1.65 Newsreader, serif; color: var(--text); max-width: 70ch; margin: 26px 0 6px; }
@@ -94,6 +95,8 @@
 
   .foot { font: 400 12.5px/1.6 Inter, sans-serif; color: var(--text-dim); margin-top: 22px; }
   .foot code { font: 500 12px ui-monospace, monospace; color: var(--text-muted); }
+  .verify-box { margin-top: 12px; padding: 10px 13px; border-radius: 9px; background: var(--surface); border: 1px solid var(--gold-border); font: 400 11.5px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--text-dim); word-break: break-all; }
+  .verify-box b { color: var(--gold-dim); font-weight: 600; }
   .status { font: 400 13px Inter, sans-serif; color: var(--text-muted); margin: 10px 0 0; }
   @media (max-width: 560px) { .barrow { grid-template-columns: 66px 1fr; } .barval { grid-column: 2; text-align: right; } }
 </style>
@@ -168,12 +171,13 @@
     </div>
   </div>
 
-  <p class="foot">The φ result is computed live in <code>phi-compress-audio</code> (WebAssembly), the same codec we ship, at quality&nbsp;1 (lossless). FLAC&#8209;8 sizes for the built-in clips are measured offline with the reference <code>flac --best</code> encoder and shown for comparison; for your own WAV or microphone audio, only the φ ratio against the raw PCM is shown. Sizes are the audio payload (PCM data vs each codec's compressed stream). The φ codec is optimized for size, not throughput.</p>
+  <p class="foot">The φ result is computed live in <code>phi-compress-audio</code> (WebAssembly, compiled with <code>-ffp-contract=off</code> for cross-architecture bit-exactness), the same codec we ship, at quality&nbsp;1 (lossless, including Five-Gate <code>phi-EfLSL</code>, <code>Phi-IPNLMS</code>, and two-pass acausal stereo lookahead). FLAC&#8209;8 sizes for the built-in clips are measured offline with the reference <code>flac --best</code> encoder and shown for comparison; for your own WAV or microphone audio, only the φ ratio against the raw PCM is shown. Sizes are the audio payload (PCM data vs each codec's compressed stream). The φ codec is optimized for size, not throughput.</p>
+  <div class="verify-box"><b>Verify phi_audio_codec.wasm</b> (built with emcc 3.1.61)<br><b>SHA-256:</b> 6463cf1348d66b7bcc24a8758853c755aa718f75cad09d13666acb6bdc16ecc3<br><b>φHash(q=2):</b> f0cceff2852e61c49c10f767dccad856b3a288c5ad48b131c15630fa47e0fd6a17b9b38067193dba405de05ba0144466575046edc8d8af998f01b50d5632ca8b90219f3196b5edc9477e1468</div>
 </div>
 
-<script src="assets/demo-header.js?v=20260623"></script>
+<script src="assets/demo-header.js?v=20261214"></script>
 <script type="module">
-import { ready, PhiAudio, int16ToFloat } from './assets/js/phi-audio.js?v=20260623';
+import { ready, PhiAudio, int16ToFloat } from './assets/js/phi-audio.js?v=20261214';
 
 const $ = (id) => document.getElementById(id);
 let codecReady = false;

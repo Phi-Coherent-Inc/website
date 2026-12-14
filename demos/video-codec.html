@@ -14,10 +14,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#C9A830">
 <script>try{if(localStorage.getItem('phi-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script src="/assets/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/demo.css?v=20260624">
+<link rel="stylesheet" href="assets/demo.css?v=20261214">
 <style>
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 60px; }
   .lede { font: 400 16px/1.65 Newsreader, serif; color: var(--text); max-width: 70ch; margin: 26px 0 6px; }
@@ -108,6 +109,8 @@
 
   .foot { font: 400 12.5px/1.6 Inter, sans-serif; color: var(--text-dim); margin-top: 22px; }
   .foot code { font: 500 12px ui-monospace, monospace; color: var(--text-muted); }
+  .verify-box { margin-top: 12px; padding: 10px 13px; border-radius: 9px; background: var(--surface); border: 1px solid var(--gold-border); font: 400 11.5px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--text-dim); word-break: break-all; }
+  .verify-box b { color: var(--gold-dim); font-weight: 600; }
   .status { font: 400 13px Inter, sans-serif; color: var(--text-muted); margin: 10px 0 0; }
   @media (max-width: 560px) { .barrow { grid-template-columns: 84px 1fr; } .barval { grid-column: 2; text-align: right; } }
 </style>
@@ -161,7 +164,7 @@
     <div class="dlrow">
       <button class="chip" id="dlPev">↓ Download .pev (φ‑compressed)</button>
     </div>
-    <p class="dlnote">The <code>.pev</code> is the φ‑compressed clip: the codec's actual output, the size shown above. It is not a file a video player opens; it decodes only with the φ codec. The losslessness is verified in‑browser by the round‑trip check above and the <b>Difference</b> view.</p>
+    <p class="dlnote">The <code>.pev</code> is the φ‑compressed clip (PEV v9): the codec's actual output, the size shown above. It is not a file a video player opens; it decodes only with the φ codec. The losslessness is verified in‑browser by the round‑trip check above and the <b>φ decoded / Original</b> toggle below.</p>
 
     <div class="view">
       <h3>3 · Watch it</h3>
@@ -180,17 +183,18 @@
     </div>
   </div>
 
-  <p class="foot">The φ result is computed live in <code>phi-compress-video</code> (WebAssembly), the same codec we ship, at quality&nbsp;1 (lossless). FFV1 sizes for the built-in clips are measured offline with the reference FFmpeg encoder (<code>ffv1 -level 3 -g 1</code>, 4:4:4) on the identical frames; for your own video, where FFV1 cannot run in the browser, the baseline shown is a per-frame optimized PNG of the same frames. Sizes are the compressed payload versus the raw RGB frames. Clips are decoded to frames and scaled to a small size so the demo stays responsive; the built-in samples are short excerpts of the Xiph.org open test sequences. The φ codec is optimized for size, not throughput.</p>
+  <p class="foot">The φ result is computed live in <code>phi-compress-video</code> (WebAssembly, closed-loop PEV v9 + Lossless v2), the same codec we ship, at quality&nbsp;1 (lossless). FFV1 sizes for the built-in clips are measured offline with the reference FFmpeg encoder (<code>ffv1 -level 3 -g 1</code>, 4:4:4) on the identical frames; for your own video, where FFV1 cannot run in the browser, the baseline shown is a per-frame optimized PNG of the same frames. Sizes are the compressed payload versus the raw RGB frames. Clips are decoded to frames and scaled to a small size so the demo stays responsive; the built-in samples are short excerpts of the Xiph.org open test sequences. The φ codec is optimized for size, not throughput.</p>
+  <div class="verify-box"><b>Verify phi_video_codec.wasm</b> (built with emcc 3.1.61)<br><b>SHA-256:</b> 0e9fafd9ded25a52d4f293b91f05da311323d62df3e06a39ad0da658f8e7c1c8<br><b>φHash(q=2):</b> 494bf425a77b644522204c8945937ce61907c3198e12e4e93d66167161ff0bf0ccc88f6aab500244ea019b89dd2192a3df91e80a7a3a6edd60b134186f2400d7a2105eb7394b764ca6aa6d4a</div>
 </div>
 
-<script src="assets/demo-header.js?v=20260624"></script>
+<script src="assets/demo-header.js?v=20261214"></script>
 <!-- Per-frame optimized lossless PNG baseline (for user-uploaded clips, where
      FFV1 cannot run in the browser) and the decoded-clip APNG download. Classic
      scripts so they attach to window before the module loads. Both MIT. -->
-<script src="assets/js/vendor/pako.min.js?v=20260624"></script>
-<script src="assets/js/vendor/UPNG.js?v=20260624"></script>
+<script src="assets/js/vendor/pako.min.js?v=20261214"></script>
+<script src="assets/js/vendor/UPNG.js?v=20261214"></script>
 <script type="module">
-import { ready, PhiVideo, rgbaToRgb, rgbToRgba } from './assets/js/phi-video.js?v=20260624';
+import { ready, PhiVideo, rgbaToRgb, rgbToRgba } from './assets/js/phi-video.js?v=20261214';
 
 const $ = (id) => document.getElementById(id);
 let codecReady = false;

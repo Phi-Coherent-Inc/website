@@ -14,10 +14,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#C9A830">
 <script>try{if(localStorage.getItem('phi-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script src="/assets/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/demo.css?v=20260623">
+<link rel="stylesheet" href="assets/demo.css?v=20261214">
 <style>
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 60px; }
   .lede { font: 400 16px/1.65 Newsreader, serif; color: var(--text); max-width: 70ch; margin: 26px 0 6px; }
@@ -84,6 +85,8 @@
 
   .foot { font: 400 12.5px/1.6 Inter, sans-serif; color: var(--text-dim); margin-top: 22px; }
   .foot code { font: 500 12px ui-monospace, monospace; color: var(--text-muted); }
+  .verify-box { margin-top: 12px; padding: 10px 13px; border-radius: 9px; background: var(--surface); border: 1px solid var(--gold-border); font: 400 11.5px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--text-dim); word-break: break-all; }
+  .verify-box b { color: var(--gold-dim); font-weight: 600; }
   .status { font: 400 13px Inter, sans-serif; color: var(--text-muted); margin: 4px 0 0; }
   @media (max-width: 560px) { .barrow { grid-template-columns: 66px 1fr; } .barval { grid-column: 2; text-align: right; } }
 </style>
@@ -144,12 +147,13 @@
   </div>
 
   <p class="foot">The φ result is computed live in <code>phi-compress-cpp</code> (WebAssembly), the same codec we ship. zlib&#8209;9 is computed in your browser via <a href="https://github.com/nodeca/pako" rel="noopener" target="_blank">pako</a>, a faithful zlib port. Sizes include each format's full container. The φ codec trades encode speed for ratio; it is optimized for size, not throughput.</p>
+  <div class="verify-box"><b>Verify phi_compress.wasm</b> (built with emcc 3.1.61)<br><b>SHA-256:</b> bd2cb2424d8a5872472a647012c4fde3bbf76cd4deab30e1c1e732abe016be27<br><b>φHash(q=2):</b> 22dc7e58db61c7eb28bb36f92e1291f50def7bdb828c9c2a8bd3674ed0565bf501c10b1a5397844c9b99f58efbfad1abedf3a3f2430e5c9777988d9c8b0ac91e6e9c447b8cf7ca5eb367dcf7</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
-<script src="assets/demo-header.js?v=20260623"></script>
+<script src="assets/js/vendor/pako.min.js?v=20261214"></script>
+<script src="assets/demo-header.js?v=20261214"></script>
 <script type="module">
-import { ready, PhiCompress } from './assets/js/phi-compress.js?v=20260623';
+import { ready, PhiCompress } from './assets/js/phi-compress.js?v=20261214';
 
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
