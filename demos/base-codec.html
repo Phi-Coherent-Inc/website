@@ -146,14 +146,14 @@
     <span class="badge-rt" id="rtBadge"></span>
   </div>
 
-  <p class="foot">The φ result is computed live in <code>phi-compress-cpp</code> (WebAssembly), the same codec we ship. zlib&#8209;9 is computed in your browser via <a href="https://github.com/nodeca/pako" rel="noopener" target="_blank">pako</a>, a faithful zlib port. Sizes include each format's full container. The φ codec trades encode speed for ratio; it is optimized for size, not throughput.</p>
-  <div class="verify-box"><b>Verify phi_compress.wasm</b> (built with emcc 3.1.61)<br><b>SHA-256:</b> bd2cb2424d8a5872472a647012c4fde3bbf76cd4deab30e1c1e732abe016be27<br><b>φHash(q=2):</b> 22dc7e58db61c7eb28bb36f92e1291f50def7bdb828c9c2a8bd3674ed0565bf501c10b1a5397844c9b99f58efbfad1abedf3a3f2430e5c9777988d9c8b0ac91e6e9c447b8cf7ca5eb367dcf7</div>
+  <p class="foot">The φ result is computed live in <code>phi-compress-cpp</code> (WebAssembly, <code>CompressLevel::Max</code>), the same codec we ship. zlib&#8209;9 is computed in your browser via <a href="https://github.com/nodeca/pako" rel="noopener" target="_blank">pako</a>, a faithful zlib port. Sizes include each format's full container. The φ codec at <code>Max</code> trades encode speed for ratio; it is optimized for size, not throughput.</p>
+  <div class="verify-box"><b>Verify phi_compress.wasm</b> (built with emcc 3.1.61)<br><b>SHA-256:</b> 85c658b4f9d3103b661527cb9afdc0cdb7dad83626ea6de340f263fdf7112c9c<br><b>φHash(q=2):</b> 251308c7de79bc7f414476bef342a8e807bedbb8f0a0cda9a88d37f3e4e8e5c5ab2e4acf3d7077f96cc984797215473f7e3c75857d2d091d39edd299e356d85bd004cedbc4513c868eda9b06</div>
 </div>
 
 <script src="assets/js/vendor/pako.min.js?v=20261214"></script>
 <script src="assets/demo-header.js?v=20261214"></script>
 <script type="module">
-import { ready, PhiCompress } from './assets/js/phi-compress.js?v=20261214';
+import { ready, PhiCompress } from './assets/js/phi-compress.js?v=20261214b';
 
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
