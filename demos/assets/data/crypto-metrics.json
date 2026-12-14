@@ -115,11 +115,15 @@
     }
   ],
   "wasm": {
-    "note": "SHA-256 of the deployed modules; republished with every redeploy.",
+    "note": "SHA-256 (32 B) and φHash q=2 Sovereign-tier (76 B / 608-bit, 616-bit capacity, 308-bit generic sponge bound) of the deployed modules; republished with every redeploy.",
     "phi_crypt_wasm_sha256": "7eec6282fe91392599a4d5018c38926dbc05b47b6b87548504f319be7950f156",
+    "phi_crypt_wasm_phihash_q2": "d9918b6750f0c6ea2773765c5bc5521d3a56e6c9ca14bb347a3d2158db4c06e67b998faa4e0fc37f32045d1156b217a280d1bd71a7e734972a32dc6e31134970d034ff85c1cada66cda0cc66",
     "phi_crypt_simd_wasm_sha256": "e5daa080404ee8ee24b6c8f3e9ef7ae2f9c2b5d9446aebda86c863dc7ee1ac6b",
+    "phi_crypt_simd_wasm_phihash_q2": "2955f512dfe464aef0f378496f1e022c822db31a653a00460bdc4803539e103a9dd9434ab890bce98d39cbbd76eabbde2a837b88f4d0910be16ad0d05d2cad15e332a2f2d6591aacaa58da37",
     "phi_verifier_wasm_sha256": "0696b35554419e6a37c9a6033a23858387edd405ed0beefe834e2c7722b03e2f",
+    "phi_verifier_wasm_phihash_q2": "092a87b77d6f140f5686fee1558e44a4cd3c9714d490bbcaac5003af3db8032355dcc07c24a6207bead7238878b9265f4c9554877f64fb8ad8cd6b04ac3e1ffbdbf9c3c2d2bc25b13fafecdc",
     "phi_quantum_wasm_sha256": "3b535051ea21e480238c7779f818ba8dcca39b8c7ac4137bf60f499b92c161d3",
+    "phi_quantum_wasm_phihash_q2": "3d84aab1db3fd32e8a9b45ecf6e9877cb79d4ceefe9507bdc2044c03e670ce54454e59f45e5bd19efcd2603c0db91a8d3695ffabb2ef170f380c68fdd698a74a1b839d48a98620b4b983a986",
     "emsdk_version": "emcc 3.1.61"
   },
   "cipher_aead_mb_s": 2.1

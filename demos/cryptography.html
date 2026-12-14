@@ -122,6 +122,19 @@
   .cx-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
   .cx-table-scroll table.cx-audit { min-width: 540px; }
   .cx-footer-note { margin-top: 26px; font-size: 11.5px; color: var(--text-dim); line-height: 1.6; }
+  .cx-wasm-list { display: grid; gap: 10px; margin-top: 10px; }
+  .cx-wasm-item {
+    background: var(--card); border: 1px solid var(--row-border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .cx-wasm-item .mod-name { font-weight: 600; color: var(--text); font-size: 12.5px; margin-bottom: 4px; }
+  .cx-wasm-item .dig-row {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11.5px;
+    line-height: 1.55; word-break: break-all; color: var(--text-muted);
+  }
+  .cx-wasm-item .dig-lbl {
+    display: inline-block; min-width: 82px; color: var(--gold-dim); font-weight: 600;
+  }
 
   @media (max-width: 620px) {
     .cx-main { padding: calc(var(--demo-header-h, 56px) + 20px) 14px 60px; }
@@ -566,8 +579,12 @@
         hardware, and browser SIMD128 <code>i8x16.swizzle</code> lowering (which depends on the
         JS/WASM engine — hence the portable bitslice WASM module also remains shipped).
         <br><br>
-        <strong>Verify the module you ran.</strong> SHA-256 of the deployed WebAssembly,
-        restated at every redeploy: <span id="wasmHashes">loading…</span>
+        <strong>Verify the module you ran.</strong> Digests of the deployed WebAssembly,
+        restated at every redeploy — standard SHA-256 (32 B; 128-bit collision / 128-bit Grover)
+        alongside our own <code>φHash (q = 2)</code> Sovereign-tier digest (76 B / 608-bit, 616-bit
+        capacity → 308-bit generic collision &amp; preimage / 304-bit Grover; verifiable via
+        <code>phi::hash::phi_hash(bytes, 2)</code> or <code>phi_crypt.wasm</code>):
+        <div id="wasmHashes" class="cx-wasm-list">loading…</div>
       </div>
     </section>
     </div>
@@ -629,17 +646,25 @@ const hexBlock = (label, u8, extra) =>
   (async () => {
     let host = FALLBACK.metrics.host, rows = FALLBACK.metrics.rows;
     try {
-      const res = await fetch('assets/data/crypto-metrics.json?v=20261214');
+      const res = await fetch('assets/data/crypto-metrics.json?v=20261214b');
       if (res.ok) {
         const m = await res.json();
         host = m.host;
         const w = m.wasm || {};
-        $('wasmHashes').innerHTML =
-          '<code>phi_crypt.wasm ' + (w.phi_crypt_wasm_sha256 || 'pending') + '</code><br>' +
-          '<code>phi_crypt_simd.wasm ' + (w.phi_crypt_simd_wasm_sha256 || 'pending') + '</code><br>' +
-          '<code>phi_verifier.wasm ' + (w.phi_verifier_wasm_sha256 || 'pending deploy') + '</code><br>' +
-          '<code>phi_quantum.wasm ' + (w.phi_quantum_wasm_sha256 || 'pending') + '</code>' +
-          ' · built with ' + (w.emsdk_version || 'emsdk');
+        const wasmMods = [
+          ['phi_crypt.wasm',      w.phi_crypt_wasm_sha256,      w.phi_crypt_wasm_phihash_q2],
+          ['phi_crypt_simd.wasm', w.phi_crypt_simd_wasm_sha256, w.phi_crypt_simd_wasm_phihash_q2],
+          ['phi_verifier.wasm',   w.phi_verifier_wasm_sha256,   w.phi_verifier_wasm_phihash_q2],
+          ['phi_quantum.wasm',    w.phi_quantum_wasm_sha256,    w.phi_quantum_wasm_phihash_q2],
+        ];
+        $('wasmHashes').innerHTML = wasmMods.map(([name, sha, phi]) =>
+          '<div class="cx-wasm-item">' +
+            '<div class="mod-name"><code>' + name + '</code></div>' +
+            '<div class="dig-row"><span class="dig-lbl">SHA-256</span>' + (sha || 'pending') + '</div>' +
+            '<div class="dig-row"><span class="dig-lbl">φHash(q=2)</span>' + (phi || 'pending') + '</div>' +
+          '</div>'
+        ).join('') +
+        '<div style="font-size:12px; color:var(--text-dim);">Built with ' + (w.emsdk_version || 'emsdk') + '</div>';
         const s = m.sizes, e2e = m.phisign_end_to_end_native_ms;
         const fmt = (n) => n.toLocaleString('en-US');
         const ko = m.kem_oracle_us && m.kem_oracle_us.phishake_w;
