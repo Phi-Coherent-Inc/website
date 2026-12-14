@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Phi-Coherent Inc.
 //
-// Thin wrapper around the phi_crypt WASM module (compiled from
-// phi-crypt-cpp/web, phi-crypt-cpp + phi-lattice-cpp). Exposes φHash,
-// φCipher AEAD, φ-ROMix (passphrase KDF), φSign, φKEM, and φDSA as small
-// JS-friendly namespaces.
+// Thin wrapper around the phi_crypt WASM modules (compiled from
+// phi-crypt-cpp/web, phi-crypt-cpp + phi-lattice-cpp). Uses WebAssembly SIMD128
+// (phi_crypt_simd.wasm) when the engine supports it and falls back to the
+// portable module (phi_crypt.wasm) otherwise. Exposes φHash, φCipher AEAD,
+// φ-ROMix v2 (passphrase KDF), φSign, φKEM (oracle-agile φSHAKE-W / combiners),
+// and φDSA as small JS-friendly namespaces.
 //
 // Usage (in a demo's `<script type="module">`):
 //     import { ready, PhiHash } from './assets/js/phi-crypt.js?v=...';
 //     await ready();
 //     const digest = PhiHash.hash('hello', 0);
 //
-// φSign's keygen/sign are genuinely slow in this single-threaded WASM build
-// (~20s / ~60s — see phi-crypt-cpp/web/README.md) and run in a dedicated
-// Worker (phi-sign-worker.js) so the page stays responsive; verify() is fast
-// and runs on the main thread's own module instance.
+// φSign's keygen/sign run in a dedicated Worker (phi-sign-worker.js) so the
+// page stays responsive (~17s / ~36s at q=2 under SIMD128; ~105s / ~229s
+// portable — see phi-crypt-cpp/web/README.md); verify() is fast (~0.3s) and
+// runs on the main thread's own module instance.
 //
 // Two cheap, honest-about-their-limits deterrents on top of the demo-scoped
 // WASM surface (see phi-crypt-cpp/web/bindings.cpp for the narrow API
@@ -24,8 +26,9 @@
 // off-site, and so the demo build has a natural redeploy cadence.
 
 import { createWasmRuntime, currentVersion } from './phi-wasm-runtime.js';
+import { simdSupported } from '../wasm/phi_crypt_loader.mjs';
 
-const BUILD_DATE = '2026-07-20';
+const BUILD_DATE = '2026-12-14';
 const EXPIRY_DAYS = 90;
 const ALLOWED_HOSTS = new Set([
   'phicoherent.com', 'www.phicoherent.com',
@@ -50,15 +53,36 @@ function checkGuards() {
   }
 }
 
+const _ver = currentVersion(import.meta.url);
 let _module = null;
-const _rt = createWasmRuntime('../wasm/phi_crypt.js', currentVersion(import.meta.url));
+let _moduleKind = null;
+let _readyPromise = null;
+
+async function loadBestModule() {
+  if (simdSupported()) {
+    try {
+      const m = await createWasmRuntime('../wasm/phi_crypt_simd.js', _ver).ready();
+      _moduleKind = 'simd';
+      return m;
+    } catch (e) {
+      console.warn('phi_crypt: SIMD128 module failed to load, falling back to portable:', e);
+    }
+  }
+  const m = await createWasmRuntime('../wasm/phi_crypt.js', _ver).ready();
+  _moduleKind = 'portable';
+  return m;
+}
 
 export function ready() {
   checkGuards();
-  return _rt.ready().then((m) => { _module = m; return api; });
+  if (!_readyPromise) {
+    _readyPromise = loadBestModule().then((m) => { _module = m; return api; });
+  }
+  return _readyPromise;
 }
 
-export function isReady() { return _rt.isReady(); }
+export function isReady() { return _module !== null; }
+export function moduleKind() { return _moduleKind || 'portable'; }
 export function expiresOn() { return expiryDate().toISOString().slice(0, 10); }
 
 const enc = (s) => new TextEncoder().encode(s);
@@ -110,7 +134,7 @@ let _signWorker = null;
 let _signPending = null;
 
 function signWorker() {
-  if (!_signWorker) _signWorker = new Worker('assets/js/phi-sign-worker.js', { type: 'module' });
+  if (!_signWorker) _signWorker = new Worker('assets/js/phi-sign-worker.js' + _ver, { type: 'module' });
   return _signWorker;
 }
 
@@ -154,8 +178,10 @@ export const PhiSign = {
 
 // ── φKEM (Module-LWE, φ-KEM-304) + KEM-DEM public-key encryption ────────
 export const PhiKem = {
-  generateKeypair() {
-    const h = new _module.KemKeypairHandle();
+  // oracle: 1 = φSHAKE-W (default), 2 = φSHAKE-W XOR KP616,
+  //         3 = φSHAKE-W XOR S512X, 4 = φSHAKE-W XOR KP616 XOR S512X.
+  generateKeypair(oracle = 1) {
+    const h = new _module.KemKeypairHandle(oracle | 0);
     return {
       publicKey: h.publicKey(),
       decaps: (ct) => h.decaps(ct),
@@ -168,7 +194,7 @@ export const PhiKem = {
     const r = _module.KemKeypairHandle.encaps(publicKey);
     return { ct: r.ct, k: r.k };
   },
-  // Public-key encryption: φKEM + φHash-derived DEM key + φCipher AEAD.
+  // Public-key encryption: φKEM + oracle-derived DEM key + φCipher AEAD.
   pkeEncrypt(publicKey, text) {
     const r = _module.KemKeypairHandle.pkeEncrypt(publicKey, enc(text));
     return { kemCt: r.kemCt, dem: r.dem };
@@ -192,5 +218,5 @@ export const PhiDsa = {
 
 export function licenseInfo() { return _module.licenseInfo(); }
 
-const api = { ready, isReady, expiresOn, toHex, randomBytes, PhiHash, PhiCipher, PhiKdf, PhiSign, PhiKem, PhiDsa, licenseInfo };
+const api = { ready, isReady, moduleKind, expiresOn, toHex, randomBytes, PhiHash, PhiCipher, PhiKdf, PhiSign, PhiKem, PhiDsa, licenseInfo };
 export default api;

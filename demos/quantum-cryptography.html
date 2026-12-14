@@ -270,7 +270,7 @@
     <section class="qc-panel span2">
       <span class="tag">phi-lattice · φ-KEM-304 + φDSA (shared-field ML-DSA algorithm)</span>
       <h2>Post-Quantum KEM &amp; Signature: live roundtrip</h2>
-      <div class="sub">Not an audit table; the actual primitives. A φ-KEM-304 FO-CCA module-LWE key encapsulation (keygen → encaps → decaps) and a φDSA signature (keygen → sign → verify), both SHAKE-driven, run end-to-end in WebAssembly. φDSA runs the ML-DSA algorithm over the suite's shared proof-system field (q=1342832641, k=l=9, η=7), a first-principles-derived parameter set certified to dominate ML-DSA-87 on every axis — so a signature can be verified inside a recursive proof natively. Verified here: shared-secret agreement, CCA tamper rejection, signature verification, and forgery rejection.</div>
+      <div class="sub">Not an audit table; the actual primitives. A φ-KEM-304 FO-CCA module-LWE key encapsulation (keygen → encaps → decaps, 2,381 B pk / 2,432 B ct) and a φDSA signature (keygen → sign → verify, 4,641 B pk / 6,222 B sig), both running through the suite's <code>phi::pqc</code> facade (default φSHAKE-W oracle) end-to-end in WebAssembly. φDSA runs the ML-DSA algorithm over the suite's shared proof-system field (q=1342832641, k=l=9, η=7, Fibonacci-graded challenge w₁=47 / w₂=21 / ‖c‖₁=89), a first-principles-derived parameter set certified to clear ML-DSA-87 on every axis — so a signature can be verified inside a recursive proof natively. Verified here: shared-secret agreement, CCA tamper rejection, signature verification, and forgery rejection.</div>
       <div class="qc-controls">
         <button class="qc-run" id="pqcRun" disabled>Run roundtrip</button>
       </div>
@@ -296,7 +296,7 @@
 
 <script src="assets/demo-header.js?v=20260622"></script>
 <script type="module">
-import { ready, PhiCrypto } from './assets/js/phi-quantum.js?v=20260720';
+import { ready, PhiCrypto } from './assets/js/phi-quantum.js?v=20261214';
 
 const $ = (id) => document.getElementById(id);
 const fmtQubits = (q) => q >= 1e6 ? (q / 1e6).toFixed(2) + 'M' : Math.round(q).toLocaleString();

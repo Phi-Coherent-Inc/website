@@ -19,12 +19,22 @@
 //   main → worker:  { cmd: 'sign', msg: Uint8Array }
 //   worker → main:  { ok: true, cmd, ...result }  |  { ok: false, cmd, error }
 
+import { createWasmRuntime, currentVersion } from './phi-wasm-runtime.js';
+import { simdSupported } from '../wasm/phi_crypt_loader.mjs';
+
+const _ver = currentVersion(import.meta.url);
 let modulePromise = null;
 let session = null;
 
 async function getModule() {
   if (!modulePromise) {
-    modulePromise = import('../wasm/phi_crypt.js').then((m) => m.default());
+    modulePromise = (async () => {
+      if (simdSupported()) {
+        try { return await createWasmRuntime('../wasm/phi_crypt_simd.js', _ver).ready(); }
+        catch (e) { /* fall back to portable */ }
+      }
+      return createWasmRuntime('../wasm/phi_crypt.js', _ver).ready();
+    })();
   }
   return modulePromise;
 }

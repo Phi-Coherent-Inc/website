@@ -1194,9 +1194,9 @@ footer {
           <div class="stat-body">Putting φDSA on the suite's shared proof-system field was not cosmetic: it lets a signature be verified <em>inside</em> a recursive zero-knowledge proof, so a proof can carry an authorization it never reveals — "this transaction was authorised by the key holder," provable without disclosing the signature or the key. Two routes, both built and tested: a hash-leg one-time-signature authorization folded through the recursive wheel as a first-class statement, and the lattice signature's own verify relation arithmetized in the shared field (challenge, ring relation, and norm bound each checked in-circuit). The move that makes it fit: the ring equation, taken to the evaluation domain, becomes a handful of pointwise checks where the naïve form would need eight times the circuit width.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4">
-          <div class="stat-num" style="font-size:1.4rem;">2<sup>−285</sup></div>
+          <div class="stat-num" style="font-size:1.4rem;">2<sup>−218</sup></div>
           <div class="stat-title">Reed–Muller reconciliation that earns its place</div>
-          <div class="stat-body">φKEM carries each message bit in a first-order Reed–Muller code, decoded by a Walsh–Hadamard transform. It is the one internal layer held to a measured falsification test: at equal rate, the code drives the decryption-failure probability from 2<sup>−69</sup> un-coded (not CCA-sound) to 2<sup>−285</sup>. It is standard coding theory, not a golden-ratio trick, and it adds no hardness: security still reduces to Module-LWE. But without it the KEM is not CCA-sound.</div>
+          <div class="stat-body">φKEM carries each message bit in a first-order Reed–Muller code, decoded by a Walsh–Hadamard transform. It is the one internal layer held to a measured falsification test: under its compressed 2,432-byte ciphertext, the code drives the decryption-failure probability from 2<sup>−52</sup> un-coded (not CCA-sound) to 2<sup>−218</sup> (nearly 90 bits past the 2<sup>−128</sup> FO bar). It is standard coding theory, not a golden-ratio trick, and it adds no hardness: security still reduces to Module-LWE. But without it the KEM is not CCA-sound.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4">
           <div class="stat-num">0</div>
@@ -1253,7 +1253,7 @@ footer {
           <span class="badge badge-phi" style="align-self:flex-end">φ-native PQC · adversarial testbed</span>
           <span class="card-label">Post-Quantum · live in WebAssembly</span>
           <h3>Quantum Cryptography</h3>
-          <p>Run the post-quantum primitives live in your browser. φ-KEM-304 (Module-LWE) does keygen, encapsulate, and decapsulate; φDSA (ML-DSA-87) does keygen, sign, and verify, both from phi-lattice-cpp compiled to WebAssembly. Shared-secret agreement, CCA tamper rejection, and forgery rejection are checked at real wire sizes and per-operation latency. The same panel audits φCrypt against the NIST PQC categories, runs a BB84 session that catches an eavesdropper, and stress-tests the quantum RNG.</p>
+          <p>Run the post-quantum primitives live in your browser. φ-KEM-304 (Module-LWE) does keygen, encapsulate, and decapsulate; φDSA (shared-field ML-DSA algorithm) does keygen, sign, and verify, both from phi-crypt-cpp and phi-lattice-cpp compiled to WebAssembly. Shared-secret agreement, CCA tamper rejection, and forgery rejection are checked at real wire sizes and per-operation latency. The same panel audits φCrypt against the NIST PQC categories, runs a BB84 session that catches an eavesdropper, and stress-tests the quantum RNG.</p>
           <span class="demo-launch">Launch <span aria-hidden="true">→</span></span>
         </a>
       </div>

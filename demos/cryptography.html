@@ -156,15 +156,16 @@
   <noscript>
     <div class="cx-callout">
       This page computes everything live in WebAssembly, so the interactive panels need
-      JavaScript. Without it, here is the static summary: φHash output widths of 29/47/76 bytes
+      JavaScript. Without it, here is the static summary: φHash (21-round golden-twist
+      wide-trail permutation, 616-bit sponge capacity) output widths of 29/47/76 bytes
       give 116/188/304-bit post-quantum (Grover) second-preimage strength; φSign is a stateful
-      hash-based hypertree signature (SPHINCS+-style with a FORS layer; its own construction, not
-      an SP 800-208 parameter set) with position-tweaked hashing, so it reduces to
-      target-collision resistance and is not birthday-limited; φKEM-304's
+      hash-based hypertree signature (WOTS+C + tier-scaled FORS+C with 34/55/89 trees; its own
+      construction, not an SP 800-208 parameter set) with position-tweaked hashing, so it reduces
+      to target-collision resistance and is not birthday-limited; φKEM-304's
       Module-LWE parameters are estimated at ≈387-bit post-quantum; φDSA's shared-field parameters
       are estimated at ≈255-bit post-quantum, both figures from this team's own core-SVP model.
-      Wire sizes: φKEM pk 3,148 B / ct 4,096 B (ML-KEM-1024: 1,568/1,568); φDSA pk 4,352 B /
-      sig 6,206 B (ML-DSA-87: 2,592/4,627); φSign signatures 11,718/25,542/58,640 B by tier
+      Wire sizes: φKEM pk 2,381 B / ct 2,432 B (ML-KEM-1024: 1,568/1,568); φDSA pk 4,641 B /
+      sig 6,222 B (ML-DSA-87: 2,592/4,627); φSign signatures 15,131/39,173/101,558 B by tier
       (SLH-DSA-256s: 29,792). External cryptanalysis review is in progress and has not yet
       reported.
     </div>
@@ -196,9 +197,9 @@
       </div>
       <div class="cx-callout">
         <strong>Scope.</strong> The proof verifies φDSA-algfs, a transcript variant of φDSA:
-        the production signature derives its challenge with SHAKE-256, which cannot be
+        the production signature derives its challenge with φSHAKE-W / combiner oracles, which cannot be
         arithmetized, so the in-circuit variant derives it with the suite's field-native
-        algebraic sponge (specified under Security model; experimental, review in progress).
+        algebraic sponge (AlgHash, 256-bit security tier, specified under Security model; experimental, review in progress).
         The relation and the norm bound are proof-carried; the challenge and the signature's
         NTT consistency are recomputed by the verifier from public data, which is sound because
         that data is public. The signature is public, not hidden: the hidden authorization that
@@ -222,7 +223,7 @@
     <section class="cx-panel">
       <span class="tag">phi_hash</span>
       <h2>φHash</h2>
-      <div class="sub">Zeckendorf → S-Box → Triveni → phyllotaxis spiral → Lucas bracketing chain. Deterministic.</div>
+      <div class="sub">Zeckendorf injective framing → 21-round golden-twist wide-trail permutation (13×21 sponge, 196 B rate / 616-bit capacity, shared GF(2⁸) S-box + 13×13 Cauchy MDS). Deterministic.</div>
       <div class="cx-field">
         <label>Message</label>
         <input type="text" id="hashInput" value="phi-coherent">
@@ -261,7 +262,7 @@
       <div class="sub">
         A GF(2⁸) wide-trail SPN with encrypt-then-MAC. The passphrase is never hashed directly:
         the key comes from φ-ROMix v2, a memory-hard KDF (7.5 MB buffer, 121,393
-        randomly-addressed mixing rounds, ≈46 ms per derivation in this build). Its stream
+        randomly-addressed mixing rounds, ≈1.4 s per derivation in this WASM build). Its stream
         core is ChaCha-shaped: the quarter-round rotations are the standard ones, but the
         state constants and the 14-round count are our own derivation, so published ChaCha
         test vectors and analysis do not transfer unchanged. Salted per session below.
@@ -282,9 +283,19 @@
       <span class="tag">phi::pqc / phi-lattice · φ-KEM-304 · Module-LWE, FO-CCA2</span>
       <h2>φKEM — key encapsulation (two-party)</h2>
       <div class="sub">
-        Alice publishes a key. Bob encapsulates a fresh shared secret to it and, separately,
-        encrypts a message directly to it (φKEM, a φHash-derived DEM key, φCipher AEAD).
+        Alice publishes a key carrying its 1-byte oracle parameter-set ID (2,381 B). Bob
+        encapsulates a fresh shared secret to it (2,432 B ciphertext) and, separately,
+        encrypts a message directly to it (φKEM, an oracle-derived DEM key, φCipher AEAD).
         Alice recovers both. Every call is millisecond-scale.
+      </div>
+      <div class="cx-field">
+        <label>Oracle parameter set (ID byte in key wire)</label>
+        <select id="kemOracle">
+          <option value="1">0x01 · φSHAKE-W (default)</option>
+          <option value="2">0x02 · φSHAKE-W ⊕ KP616 (Keccak-p[1600] combiner)</option>
+          <option value="3">0x03 · φSHAKE-W ⊕ S512X (SHA-512 combiner)</option>
+          <option value="4">0x04 · φSHAKE-W ⊕ KP616 ⊕ S512X (three-way combiner)</option>
+        </select>
       </div>
       <div class="cx-row">
         <button class="cx-run" id="kemAliceBtn">Alice: generate keypair</button>
@@ -310,30 +321,31 @@
 
     <!-- φSign -->
     <section class="cx-panel span2">
-      <span class="tag">phi::sign · stateful hypertree + FORS (SPHINCS+-style)</span>
+      <span class="tag">phi::sign · stateful hypertree + WOTS+C + FORS+C</span>
       <h2>φSign — hash-based signature</h2>
       <div class="sub">
-        A stateful hypertree: 3 layers of height-7 trees, WOTS chains at 8 values per digit
-        (3 bits), and a FORS few-time layer (13 height-7 trees) underneath. Its own
-        construction in the XMSS/SPHINCS+ style, not an SP 800-208 parameter set; security
-        reduces to φHash target-collision resistance, with no algebraic assumptions.
-        <strong>Genuinely slow here</strong>: this WASM build is single-threaded, so keygen
-        runs ≈13 s and signing ≈40 s (native single-core: 1.4 s / 4.3 s / verify 0.18 s; the
-        remaining gap to SHAKE-based schemes is φHash's own cost, measured under Security
-        model). <strong>On state:</strong> the demo identity is ephemeral — no secret leaves
+        A stateful hypertree: 3 layers of height-7 trees, checksum-free WOTS+C chains at 8
+        values per digit (3 bits), and a tier-scaled FORS+C few-time layer underneath
+        (34 / 55 / 89 height-7 trees for tiers 0 / 1 / 2). Its own construction in the
+        XMSS/SPHINCS+ style, not an SP 800-208 parameter set; security reduces to φHash
+        target-collision resistance, with no algebraic assumptions.
+        <strong>Single-threaded in WASM</strong>: with SIMD128 acceleration, tier-2 keygen
+        runs ≈17 s and first sign ≈36 s (subsequent signs ≈2.5 s; native multi-core: 0.18 s /
+        0.45 s / verify 0.035 s; engines without SIMD128 fall back to the slower portable
+        build). <strong>On state:</strong> the demo identity is ephemeral — no secret leaves
         WASM memory, so a one-time index can never be reused across reloads. Durable signers
         persist the counter <em>before</em> each signature exists (the library's
         reserve-then-sign hook).
       </div>
       <div class="cx-row">
-        <button class="cx-run" id="signKeygenBtn">Generate φSign identity (≈13s)</button>
+        <button class="cx-run" id="signKeygenBtn">Generate φSign identity (≈17s SIMD)</button>
       </div>
       <div class="cx-progress" id="signKeygenProgress"></div>
       <div class="cx-out" id="signPk" style="display:none"></div>
 
       <div class="cx-field" style="margin-top:16px"><label>Message to sign</label><input type="text" id="signMsg" value="sign this message"></div>
       <div class="cx-row">
-        <button class="cx-run" id="signSignBtn" disabled>Sign (≈40s)</button>
+        <button class="cx-run" id="signSignBtn" disabled>Sign (≈36s first / ≈2.5s next)</button>
       </div>
       <div class="cx-progress" id="signSignProgress"></div>
       <div class="cx-out" id="signSigOut" style="display:none"></div>
@@ -392,76 +404,78 @@
         </table>
       </div>
       <div class="cx-callout">
-        <strong>Independence, precisely.</strong> The assumptions are independent; the
-        implementation is not. φSign is entirely φHash. φCipher's KDF ends in one φHash call.
-        φKEM is instantiated with φHash as its XOF (the core is hash-agnostic; a
-        NIST-validated SHAKE-256 instantiation works identically), so its key path also needs
-        φHash to behave as a random oracle. φDSA uses SHAKE-256 throughout and has zero φHash
-        dependency. Read plainly: φHash is a shared component with suite-wide blast radius,
-        not a firewall between the two legs.
+        <strong>Independence and oracle agility.</strong> The two post-quantum legs now sit on
+        separate hash families as well as separate hardness assumptions. φSign and φCipher's
+        MAC use φHash (the 21-round golden-twist wide-trail permutation, 616-bit sponge
+        capacity). Key exchange (φKEM, hybrid KDF, PKE DEM, φAKE) and φDSA's six collision-critical
+        roles do <em>not</em> use φHash: every key carries a 1-byte parameter-set ID selecting
+        <code>0x01</code> φSHAKE-W (default), <code>0x02</code> φSHAKE-W ⊕ KP616 (Keccak-p[1600]
+        with 616-bit capacity), <code>0x03</code> φSHAKE-W ⊕ S512X (SHA-512), or <code>0x04</code>
+        all three combined (holds if any one of the three halves holds). φDSA's ExpandA/ExpandS/ExpandMask
+        stay on SHAKE-256.
       </div>
       <div class="cx-callout">
-        <strong>The φHash-XOF finding and the fix.</strong> φHash fully mixes exactly 196
-        output bytes; beyond that, output is extended by a linear map only, so every further
-        byte is an affine function of internal state. That is worse than biased: it is
-        potentially state-recovering. The fix is structural. Cryptographic output is
-        hard-capped at 123 bytes (the largest tier that never reaches the extension path),
-        enforced inside the hash itself so no caller, including third-party ones, can cross
-        it; a statistical battery (frozen-position, frequency, runs, per-byte χ², avalanche)
-        now gates every release. An audit confirmed no key-bearing path ever crossed the
-        boundary. The one caller past it, proof-of-work grinding, is public and keyless, and
-        its consensus score now reads only the fully-mixed prefix.
+        <strong>φHash permutation upgrade (historical record).</strong> An earlier 7-round
+        Triveni-lifting / phyllotaxis-spiral permutation had a linear chain-extension bias
+        beyond 196 bytes (caught in July 2026 review). That permutation and its chain-extension
+        path have been deleted and replaced by a single 21-round golden-twist wide-trail
+        permutation (13×21 sponge state, 196-byte rate, 77-byte / 616-bit hidden capacity,
+        shared GF(2⁸) S-box + 13×13 pentanacci Cauchy MDS), giving a 308-bit sponge ceiling
+        and ≈3.5× faster native hashing. Every release is still gated by the full statistical
+        battery (SAC, BIC, frozen-position, frequency, runs, per-byte χ²).
       </div>
       <div class="cx-callout">
         <strong>Reading the hash rows.</strong> The figures are (second-)preimage strength:
-        classical <em>n</em>, quantum <em>n</em>/2 under Grover, from the actual digest width.
+        classical <em>n</em>, quantum <em>n</em>/2 under Grover, from the actual digest width
+        (bounded above by the 616-bit sponge capacity: 308-bit classical/Grover ceiling).
         The birthday bound does not apply to φSign, by construction: every hash call is tweaked
         by its position, so an attacker faces target-collision resistance (cost <em>n</em>, not
         <em>n</em>/2), the same reason WOTS/XMSS/SPHINCS+ tweak their hashes; and the counter
-        ensures no one-time key is reused, with FORS underneath as the few-time net if state
-        ever desyncs. Operative numbers: tier 0 is 232 classical / 116 quantum, tier 2 is
-        608 / 304. NIST categories are defined by full gate cost, so these are exponent
-        comparisons, not certified category claims.
+        ensures no one-time key is reused, with tier-scaled FORS+C (34/55/89 trees) underneath
+        as the few-time net if state ever desyncs. Operative numbers: tier 0 is 232 classical /
+        116 quantum, tier 2 is 608 / 304. NIST categories are defined by full gate cost, so
+        these are exponent comparisons, not certified category claims.
       </div>
       <div class="cx-callout">
         <strong>φKEM (φ-KEM-304).</strong> Module-LWE with n=512, k=3, q=3329, η=3, and RM(1,3)
-        reconciliation. The geometry is forced, not chosen: RM(1,3) carries 0.5 bits per
-        coefficient, so a 256-bit secret needs 512 coefficients and the message polynomial
-        fixes n=512; the stated price is an incomplete NTT (128 degree-4 residues, one split
-        shallower than Kyber's). The reconciliation is load-bearing for CCA2 soundness:
-        decode failure computes to δ ≈ 2⁻²⁸⁵ against the FO bound of 2⁻¹²⁸, where the no-code
-        baseline fails outright at 2⁻⁶⁹ (an exact convolution under an average-case noise
-        model; the worst-case question is open and stated in the spec). Core-SVP estimates
-        β ≈ 1462: about 427-bit classical and 387-bit quantum, best read as model lower bounds
-        because β approaches the full dimension. The parameters are deliberately conservative:
-        157 bits of failure margin at 2× the public key and 2.6× the ciphertext of
-        ML-KEM-1024, a tradeoff the spec owns rather than optimizes away.
+        reconciliation over compressed wire format (pk = 2,381 B = 1-byte oracle ID + 12-bit
+        packed b + 76-byte seed; ct = 2,432 B). The geometry is forced, not chosen: RM(1,3)
+        carries 0.5 bits per coefficient, so a 256-bit secret needs 512 coefficients and the
+        message polynomial fixes n=512; the stated price is an incomplete NTT (128 degree-4
+        residues, one split shallower than Kyber's). The reconciliation is load-bearing for
+        CCA2 soundness: under the compressed ciphertext, decode failure computes to δ ≈ 2⁻²¹⁷·⁷
+        against the FO bound of 2⁻¹²⁸, where the no-code baseline fails outright at 2⁻⁵²·⁰
+        (an exact convolution under an average-case noise model; the worst-case question is
+        open and stated in the spec). Core-SVP estimates β ≈ 1462: about 426.9-bit classical
+        and 387.4-bit quantum, best read as model lower bounds because β approaches the full
+        dimension.
       </div>
       <div class="cx-callout">
         <strong>φDSA.</strong> The ML-DSA algorithm on the shared field (N=256, Q=1342832641,
-        k=l=9, η=7, τ=60), SHAKE-256 throughout: φDSA is the one primitive here with zero
-        φHash dependency. The estimator computes both attacks: MLWE key recovery at 282.4
-        classical / 256.3 quantum, and SIS strong-unforgeability at 280.6 / 254.7, each above
+        k=l=9, η=7, d=15), with a Fibonacci-graded challenge (w₁=L(8)=47 coefficients in ±1,
+        w₂=F(8)=21 in ±2, ‖c‖₁=F(11)=89, 335.02-bit challenge entropy, 76 B c̃), hedged signing
+        by default, and oracle-ID agility (0x01..0x04) on its six hash roles. The estimator
+        computes both attacks: MLWE key recovery at 282.4 classical / 256.3 quantum, SIS
+        strong-unforgeability at 280.6 / 254.7, and SIS UF at 295.8 / 268.4, each above
         ML-DSA-87 under the same model. η=7 is the smallest noise that lifts key recovery
         above the SIS ceiling, so forgery binds by design, and the forgery bound sits in the
-        norm-below-q regime where the conservative SIS estimate is provable. The estimator is
-        anchored: it must reproduce the published ML-DSA-2/5 figures (123 / 252) before it is
-        trusted here. Larger keys and signatures (4,352 / 6,206 B) are the deliberate cost of
-        the shared field. Not FIPS-204 byte-conformant; validated against its own KATs.
+        norm-below-q regime (ℓ₂/q = 0.436) where the conservative SIS estimate is provable.
+        The estimator is anchored: it must reproduce the published ML-DSA-2/5 figures
+        (123 / 252) before it is trusted here. Larger keys and signatures (4,641 / 6,222 B)
+        are the deliberate cost of the shared field and 304-bit challenge bar. Not FIPS-204
+        byte-conformant; validated against its own KATs.
       </div>
       <div class="cx-callout">
-        <strong>Verify-in-proof, and the algebraic sponge.</strong> The shared field lets
-        signature verification run inside recursive proofs (the first tab, live). SHAKE cannot
-        be arithmetized, so the in-circuit challenge uses the suite's field-native sponge: a
-        Poseidon-class x⁷ design of width 27 (rate 18, capacity 9 field elements), a 27×27
-        Cauchy MDS layer, and 52 full rounds. Every parameter is derived from a 128-bit
-        collision target, and the build fails if a derivation regresses: a sponge's generic
-        collision resistance is half its capacity, so capacity and digest each carry
-        ⌈256/⌊log₂q⌋⌉ = 9 elements (≈270 bits, digests 36 bytes); the round count covers
-        algebraic-degree attacks (⌈128/log₂7⌉ ≈ 46 plus margin); the challenge seed is 5
-        squeezed elements (≈150-bit challenge space). It is the least battle-tested element on
-        this page: experimental, in a family with an active cryptanalytic record, under
-        external review that has not yet reported.
+        <strong>Verify-in-proof, and the algebraic sponge (AlgHash).</strong> The shared field lets
+        signature verification run inside recursive proofs (the first tab, live). Byte-oriented
+        oracles cannot be arithmetized cheaply, so the in-circuit challenge uses the suite's
+        field-native Poseidon/HADES sponge: an x⁷ design upgraded to a 256-bit algebraic
+        security target, width 54 (rate 36, capacity L(6) = 18 field elements = 540 bits,
+        72-byte digest), a dense 54×54 Cauchy MDS layer, and 64 rounds (8 full + 56 partial).
+        Every parameter is compile-time <code>static_assert</code>-checked against the 256-bit target
+        (270-bit classical collision / Grover preimage, 180-bit quantum BHT collision). It is
+        the least battle-tested element on this page: experimental, in a family with an active
+        cryptanalytic record, under external review that has not yet reported.
       </div>
     </section>
 
@@ -471,12 +485,11 @@
       <h2>Sizes and measured costs</h2>
       <div class="sub">
         Wire sizes beside the corresponding FIPS 203/204/205 parameter sets, with native
-        single-core timings from the suite's own harnesses (<span id="metricsHost">—</span>).
-        The hash-independent price is measured, not implied: φHash costs ≈0.35 µs/byte against
-        SHAKE-256's 0.009, and the φHash KEM path runs 3992/2468/1997 µs (keygen/encaps/decaps)
-        against 356/401/479 µs for the same lattice core over SHAKE, at the current capped
-        block size. SHAKE-256 is the lower-risk default; φHash is the hash-family-independent
-        opt-in, and that cost buys the hash leg, not extra lattice security.
+        timings from the suite's own harnesses (<span id="metricsHost">—</span>).
+        The 21-round golden-twist φHash measures ≈0.037 µs/byte against SHAKE-256's 0.0036
+        (≈10× ratio, down from 38× on the retired 7-round permutation). φKEM runs on the
+        φSHAKE-W oracle (0.38 / 0.17 / 0.18 ms native; 0.54 / 0.22 / 0.22 ms with the
+        three-way KP616 + S512X combiner).
       </div>
       <div class="cx-table-scroll">
         <table class="cx-audit">
@@ -501,7 +514,7 @@
       <h2>Related packages</h2>
       <div class="sub">
         Where these primitives run beyond this demo; all pre-production. The viability column
-        is throughput honesty: φCipher measures ~1.8 MB/s single-threaded (MAC-bound by
+        is throughput honesty: φCipher measures ~2.1 MB/s single-threaded (MAC-bound by
         φHash), ample for pages, records, and messages, and disqualifying for line-rate
         transport until a faster MAC exists.
       </div>
@@ -556,10 +569,10 @@
   <div class="cx-footer-note" id="footerNote"></div>
 </main>
 
-<script src="assets/demo-header.js?v=20260721"></script>
+<script src="assets/demo-header.js?v=20261214"></script>
 <script type="module">
-import { ready, toHex, randomBytes, PhiHash, PhiCipher, PhiKdf, PhiSign, PhiKem, PhiDsa, licenseInfo }
-  from './assets/js/phi-crypt.js?v=20260721';
+import { ready, moduleKind, toHex, randomBytes, PhiHash, PhiCipher, PhiKdf, PhiSign, PhiKem, PhiDsa, licenseInfo }
+  from './assets/js/phi-crypt.js?v=20261214';
 
 const $ = (id) => document.getElementById(id);
 const enc = (s) => new TextEncoder().encode(s);
@@ -572,17 +585,17 @@ const hexBlock = (label, u8, extra) =>
   // ── static fallback numbers: keep in sync with assets/data/crypto-metrics.json ──
   const FALLBACK = {
     hashTiers: [{ c: 0, bytes: 29 }, { c: 1, bytes: 47 }, { c: 2, bytes: 76 }],
-    kemPk: 3148, dsaPk: 4352,
+    kemPk: 2381, dsaPk: 4641,
     metrics: {
-      host: 'AMD Ryzen 7 3800X, single core, native -O2',
+      host: 'AMD Ryzen 9 5900XT, native Release -O3',
       rows: [
-        ['φKEM-304', '3,148 B', 'ct 4,096 B', 'keygen 4.0 ms · encaps 2.5 ms · decaps 2.0 ms (φHash XOF)'],
+        ['φKEM-304', '2,381 B', 'ct 2,432 B', 'keygen 0.38 ms · encaps 0.17 ms · decaps 0.18 ms (φSHAKE-W 0x01)'],
         ['ML-KEM-1024 (FIPS 203)', '1,568 B', 'ct 1,568 B', 'published parameter set, for size comparison'],
-        ['φDSA', '4,352 B', 'sig 6,206 B', 'sign/verify ≈3-4 ms in the browser demo'],
+        ['φDSA', '4,641 B', 'sig 6,222 B', 'keygen 0.63 ms · sign 1.04 ms · verify 0.11 ms (φSHAKE-W 0x01)'],
         ['ML-DSA-87 (FIPS 204)', '2,592 B', 'sig 4,627 B', 'published parameter set, for size comparison'],
-        ['φSign (tier 0/1/2)', '29/47/76 B', 'sig 11,718 / 25,542 / 58,640 B', 'tier 2: keygen 1.4 s · sign 4.3 s · verify 0.18 s'],
+        ['φSign (tier 0/1/2)', '29/47/76 B', 'sig 15,131 / 39,173 / 101,558 B', 'tier 2: keygen 0.18 s · sign 0.45 s · verify 0.035 s'],
         ['SLH-DSA-256s (FIPS 205)', '64 B', 'sig 29,792 B', 'published parameter set, for size comparison'],
-        ['φCipher AEAD', 'key 29–76 B', '+MAC tag', 'throughput ≈1.8 MB/s (MAC-bound by φHash; ~100× under AES-GCM/ChaCha20-Poly1305)'],
+        ['φCipher AEAD', 'key 29–76 B', '+MAC tag', 'throughput ≈2.1 MB/s (MAC-bound by φHash; ~100× under AES-GCM/ChaCha20-Poly1305)'],
       ],
     },
   };
@@ -592,9 +605,9 @@ const hexBlock = (label, u8, extra) =>
     const rows = hashBytes.map(({ c, bytes }) => (
       { name: 'φHash / φCipher / φSign', param: 'tier ' + c + ' (' + tierName[c] + ')',
         bytes, classicalBits: bytes * 8, quantumBits: bytes * 4 }));
-    rows.push({ name: 'φKEM (φ-KEM-304)', param: 'Module-LWE, n=512 k=3 q=3329',
-                bytes: kemPkBytes, classicalBits: '~427 (core-SVP est.)', quantumBits: '~387 (core-SVP est.)' });
-    rows.push({ name: 'φDSA', param: 'shared-field q=1342832641, k=l=9 η=7',
+    rows.push({ name: 'φKEM (φ-KEM-304)', param: 'Module-LWE, n=512 k=3 q=3329, RM(1,3)',
+                bytes: kemPkBytes, classicalBits: '~426.9 (core-SVP est.)', quantumBits: '~387.4 (core-SVP est.)' });
+    rows.push({ name: 'φDSA', param: 'shared-field q=1342832641, k=l=9 η=7, ‖c‖₁=89',
                 bytes: dsaPkBytes, classicalBits: '≈280.6 SIS / 282.4 MLWE', quantumBits: '≈254.7 SIS / 256.3 MLWE' });
     $('secBody').innerHTML = rows.map((r) =>
       '<tr><td>' + r.name + '</td><td class="num">' + r.param + '</td>' +
@@ -608,36 +621,44 @@ const hexBlock = (label, u8, extra) =>
   (async () => {
     let host = FALLBACK.metrics.host, rows = FALLBACK.metrics.rows;
     try {
-      const res = await fetch('assets/data/crypto-metrics.json');
+      const res = await fetch('assets/data/crypto-metrics.json?v=20261214');
       if (res.ok) {
         const m = await res.json();
         host = m.host;
         const w = m.wasm || {};
         $('wasmHashes').innerHTML =
           '<code>phi_crypt.wasm ' + (w.phi_crypt_wasm_sha256 || 'pending') + '</code><br>' +
-          '<code>phi_verifier.wasm ' + (w.phi_verifier_wasm_sha256 || 'pending deploy') + '</code>' +
+          '<code>phi_crypt_simd.wasm ' + (w.phi_crypt_simd_wasm_sha256 || 'pending') + '</code><br>' +
+          '<code>phi_verifier.wasm ' + (w.phi_verifier_wasm_sha256 || 'pending deploy') + '</code><br>' +
+          '<code>phi_quantum.wasm ' + (w.phi_quantum_wasm_sha256 || 'pending') + '</code>' +
           ' · built with ' + (w.emsdk_version || 'emsdk');
         const s = m.sizes, e2e = m.phisign_end_to_end_native_ms;
         const fmt = (n) => n.toLocaleString('en-US');
+        const ko = m.kem_oracle_us && m.kem_oracle_us.phishake_w;
+        const dn = m.dsa_native_us;
         rows = [
           ['φKEM-304', fmt(s.phikem_304.pk) + ' B', 'ct ' + fmt(s.phikem_304.ct) + ' B',
-           'keygen ' + (m.kem_xof_head_to_head_us.phi_hash.keygen / 1000).toFixed(1) + ' ms · encaps ' +
-           (m.kem_xof_head_to_head_us.phi_hash.encaps / 1000).toFixed(1) + ' ms · decaps ' +
-           (m.kem_xof_head_to_head_us.phi_hash.decaps / 1000).toFixed(1) + ' ms (φHash XOF)'],
+           ko ? ('keygen ' + (ko.keygen / 1000).toFixed(2) + ' ms · encaps ' +
+                 (ko.encaps / 1000).toFixed(2) + ' ms · decaps ' +
+                 (ko.decaps / 1000).toFixed(2) + ' ms (φSHAKE-W 0x01)')
+              : 'sub-ms native (φSHAKE-W 0x01)'],
           ['ML-KEM-1024 (FIPS 203)', fmt(s.mlkem_1024.pk) + ' B', 'ct ' + fmt(s.mlkem_1024.ct) + ' B',
            'published parameter set, for size comparison'],
           ['φDSA', fmt(s.phidsa.pk) + ' B', 'sig ' + fmt(s.phidsa.sig) + ' B',
-           'sign/verify ≈3-4 ms in the browser demo'],
+           dn ? ('keygen ' + (dn.keygen / 1000).toFixed(2) + ' ms · sign ' +
+                 (dn.sign / 1000).toFixed(2) + ' ms · verify ' +
+                 (dn.verify / 1000).toFixed(2) + ' ms (φSHAKE-W 0x01)')
+              : 'sign/verify ≈2–5 ms in the browser demo'],
           ['ML-DSA-87 (FIPS 204)', fmt(s.mldsa_87.pk) + ' B', 'sig ' + fmt(s.mldsa_87.sig) + ' B',
            'published parameter set, for size comparison'],
           ['φSign (tier 0/1/2)', '29/47/76 B',
            'sig ' + fmt(s.phisign.sig_t0) + ' / ' + fmt(s.phisign.sig_t1) + ' / ' + fmt(s.phisign.sig_t2) + ' B',
-           'tier 2: keygen ' + (e2e[2].keygen / 1000).toFixed(1) + ' s · sign ' + (e2e[2].sign / 1000).toFixed(1) +
-           ' s · verify ' + (e2e[2].verify / 1000).toFixed(2) + ' s'],
+           'tier 2: keygen ' + (e2e[2].keygen / 1000).toFixed(2) + ' s · sign ' + (e2e[2].sign / 1000).toFixed(2) +
+           ' s · verify ' + (e2e[2].verify / 1000).toFixed(3) + ' s'],
           ['SLH-DSA-256s (FIPS 205)', fmt(s.slhdsa_sha2_256s.pk) + ' B', 'sig ' + fmt(s.slhdsa_sha2_256s.sig) + ' B',
            'published parameter set, for size comparison'],
           ['φCipher AEAD', 'key 29–76 B', '+MAC tag',
-           (m.cipher_aead_mb_s ? m.cipher_aead_mb_s.toFixed(1) : '1.8') +
+           (m.cipher_aead_mb_s ? m.cipher_aead_mb_s.toFixed(1) : '2.1') +
            ' MB/s throughput (MAC-bound by φHash; ~100× under AES-GCM/ChaCha20-Poly1305)'],
         ];
       }
@@ -662,7 +683,8 @@ const hexBlock = (label, u8, extra) =>
     initTabsAndZk();
     return;
   }
-  $('status').textContent = 'Live: computed from phi-crypt-cpp + phi-lattice-cpp (WebAssembly).';
+  $('status').textContent = 'Live: computed from phi-crypt-cpp + phi-lattice-cpp (WebAssembly · ' +
+    (moduleKind() === 'simd' ? 'SIMD128' : 'portable') + ').';
   $('grid').style.display = '';
   const info = licenseInfo();
   $('footerNote').textContent = info.license;
@@ -703,17 +725,17 @@ const hexBlock = (label, u8, extra) =>
     const zkStatus = $('zkStatus');
     try {
       const [modReady, k10Res, k9Res] = await Promise.all([
-        import('./assets/wasm/phi_verifier.js?v=20260721').then((m) => m.default()),
-        fetch('assets/data/zk/phidsa_verify.k10.bin'),
-        fetch('assets/data/zk/phiauth_chain.k9.bin'),
+        import('./assets/wasm/phi_verifier.js?v=20261214').then((m) => m.default()),
+        fetch('assets/data/zk/phidsa_verify.k10.bin?v=20261214'),
+        fetch('assets/data/zk/phiauth_chain.k9.bin?v=20261214'),
       ]);
       if (!k10Res.ok || !k9Res.ok) throw new Error('proof assets not found');
       zk.api = modReady;
       zk.k10 = new Uint8Array(await k10Res.arrayBuffer());
       zk.k9 = new Uint8Array(await k9Res.arrayBuffer());
       zkStatus.textContent = 'Verifier ready. Kind-10 proof: ' + (zk.k10.length / 1024).toFixed(1) +
-        ' KB · Kind-9 proof: ' + (zk.k9.length / 1024).toFixed(1) + ' KB, generated natively, verified here. ' +
-        'Expect roughly 13 s for the Kind-10 verification and 3 s for Kind-9 in this single-threaded module.';
+        ' KB · Kind-9 proof: ' + (zk.k9.length / 1024).toFixed(1) + ' KB, generated natively (256-bit AlgHash), verified here. ' +
+        'Expect roughly 38 s for Kind-10 verification and 49 s for Kind-9 in this single-threaded module.';
       $('zkVerifyK10Btn').disabled = false;
       $('zkVerifyK9Btn').disabled = false;
       $('zkTamperBtn').disabled = false;
@@ -836,7 +858,7 @@ const hexBlock = (label, u8, extra) =>
   let signPk = null, signLastMsg = null, signLastSig = null;
   $('signKeygenBtn').addEventListener('click', async () => {
     $('signKeygenBtn').disabled = true;
-    $('signKeygenProgress').innerHTML = '<span class="cx-spin"></span>Building the hypertree (single-threaded WASM, ≈13s)…';
+    $('signKeygenProgress').innerHTML = '<span class="cx-spin"></span>Building the hypertree (single-threaded WASM, ≈17s SIMD)…';
     try {
       const { publicKey, sigCount } = await PhiSign.newIdentity(2);
       signPk = publicKey;
@@ -849,11 +871,11 @@ const hexBlock = (label, u8, extra) =>
       $('signKeygenProgress').textContent = 'Failed: ' + e.message;
     }
     $('signKeygenBtn').disabled = false;
-    $('signKeygenBtn').textContent = 'Regenerate identity (≈13s)';
+    $('signKeygenBtn').textContent = 'Regenerate identity (≈17s SIMD)';
   });
   $('signSignBtn').addEventListener('click', async () => {
     $('signSignBtn').disabled = true;
-    $('signSignProgress').innerHTML = '<span class="cx-spin"></span>Signing (single-threaded WASM, ≈40s)…';
+    $('signSignProgress').innerHTML = '<span class="cx-spin"></span>Signing (single-threaded WASM, ≈36s first / ≈2.5s next)…';
     try {
       signLastMsg = $('signMsg').value;
       const { signature, sigCount } = await PhiSign.sign(signLastMsg);
@@ -882,9 +904,10 @@ const hexBlock = (label, u8, extra) =>
   let alice = null, bobEncaps = null, bobPke = null;
   $('kemAliceBtn').addEventListener('click', () => {
     if (alice) alice.destroy();
-    alice = PhiKem.generateKeypair();
+    const oracleId = parseInt($('kemOracle').value, 10) || 1;
+    alice = PhiKem.generateKeypair(oracleId);
     $('kemAlicePk').style.display = '';
-    $('kemAlicePk').innerHTML = hexBlock('Alice public key', alice.publicKey);
+    $('kemAlicePk').innerHTML = hexBlock('Alice public key (oracle 0x0' + oracleId + ')', alice.publicKey);
     $('kemBobEncapsBtn').disabled = false;
     $('kemBobEncryptBtn').disabled = false;
     $('kemAliceRecoverBtn').disabled = true;

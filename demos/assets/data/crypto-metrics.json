@@ -1,44 +1,51 @@
 {
-  "generated": "2026-07-20",
-  "host": "AMD Ryzen 7 3800X, single core, native -O2",
-  "note": "All timings measured on the host above with the production libraries. Standards sizes are the published FIPS 203/204/205 parameter-set figures for comparison.",
+  "generated": "2026-12-14",
+  "host": "AMD Ryzen 9 5900XT, native Release -O3",
+  "note": "All timings measured on the host above with the current production libraries. Standards sizes are the published FIPS 203/204/205 parameter-set figures for comparison.",
   "hash_cost": {
     "input_bytes": 176,
-    "phi_hash_us": 61.3,
-    "phi_hash_us_per_byte": 0.348,
-    "shake256_us": 1.63,
-    "shake256_us_per_byte": 0.0093,
-    "ratio": 37.6
+    "phi_hash_us": 6.52,
+    "phi_hash_us_per_byte": 0.0371,
+    "shake256_us": 0.64,
+    "shake256_us_per_byte": 0.0036,
+    "ratio": 10.3
   },
-  "kem_xof_head_to_head_us": {
-    "note": "Same Module-LWE core, only the XOF differs; isolates the hash cost on the real task. The phi_hash figures are POST-CAP (chandas=3 after the XOF-bias fix, ~11x more calls than the pre-fix chandas=8).",
-    "phi_hash": {
-      "keygen": 3992,
-      "encaps": 2468,
-      "decaps": 1997
+  "kem_oracle_us": {
+    "note": "phi::pqc::kem_* on the compressed Module-LWE core (pk 2,381 B / ct 2,432 B). Key exchange no longer uses phi_hash_xof(); default oracle is 0x01 (φSHAKE-W) with opt-in combiners 0x02 (KP616), 0x03 (S512X), and 0x04 (all three).",
+    "phishake_w": {
+      "keygen": 382,
+      "encaps": 169,
+      "decaps": 175
     },
-    "shake256": {
-      "keygen": 356,
-      "encaps": 401,
-      "decaps": 479
+    "all_three_combiner": {
+      "keygen": 537,
+      "encaps": 216,
+      "decaps": 224
     }
+  },
+  "dsa_native_us": {
+    "note": "phi::pqc::dsa_* (shared-field q=1342832641, k=l=9, eta=7, Fibonacci-graded challenge w1=47/w2=21/||c||_1=89, default KemOracle::PhiShakeW 0x01, hedged signing).",
+    "keygen": 633,
+    "sign": 1043,
+    "verify": 105
   },
   "sizes": {
     "phikem_304": {
-      "pk": 3148,
-      "sk": 3072,
-      "ct": 4096,
+      "pk": 2381,
+      "sk": 4793,
+      "ct": 2432,
       "shared_secret": 32,
       "seed": 76
     },
     "phidsa": {
-      "pk": 4352,
-      "sig": 6206
+      "pk": 4641,
+      "sig": 6222,
+      "seed": 76
     },
     "phisign": {
-      "sig_t0": 11718,
-      "sig_t1": 25542,
-      "sig_t2": 58640,
+      "sig_t0": 15131,
+      "sig_t1": 39173,
+      "sig_t2": 101558,
       "pk": "29/47/76 by tier"
     },
     "mlkem_1024": {
@@ -64,147 +71,56 @@
     "note": "Computed core-SVP/BKZ estimates from the in-repo estimator; conservative lower-bound model, not a gate-count cost model. External cryptanalysis review in progress.",
     "phikem_304": {
       "beta": 1462,
-      "classical_bits": 427,
-      "quantum_bits": 387,
+      "classical_bits": 426.9,
+      "quantum_bits": 387.4,
       "n512_rationale": "n=512 forced by RM(1,3) rate 0.5 bits/coeff x 256-bit secret = 512 message coefficients; n=256,k=6 (same dimension, complete-NTT parity to Kyber) would carry only 128 bits per message polynomial."
     },
     "phidsa": {
-      "note": "Two attacks, both computed; eta=7 lifts MLWE key-recovery above the SIS ceiling so forgery binds.",
+      "note": "Two attacks, both computed; eta=7 lifts MLWE key-recovery above the SIS ceiling so forgery binds. Fibonacci-graded challenge (w1=47 of +-1, w2=21 of +-2, ||c||_1 = F(11) = 89) gives 335.02 bits of challenge entropy.",
       "mlwe_keyrecovery_classical": 282.4,
       "mlwe_keyrecovery_quantum": 256.3,
       "sis_strong_uf_classical": 280.6,
       "sis_strong_uf_quantum": 254.7,
-      "sis_uf_classical": 292.3,
-      "sis_uf_quantum": 265.3,
+      "sis_uf_classical": 295.8,
+      "sis_uf_quantum": 268.4,
       "estimator": "in-repo core-SVP/BKZ (phi-lattice tests/test_dsa_derivation.cpp), anchored to published ML-DSA-2/5 MLWE core-SVP 123/252"
     },
     "phikem_dfr": {
-      "rm13_log2": -284.7,
-      "nocode_log2": -68.9,
+      "rm13_log2": -217.7,
+      "nocode_log2": -52.0,
       "fo_bar_log2": -128
     }
   },
   "phisign_end_to_end_native_ms": [
     {
       "q": 0,
-      "keygen": 278,
-      "sign": 906,
-      "verify": 33,
-      "sig_bytes": 11718
+      "keygen": 50,
+      "sign": 129,
+      "verify": 7,
+      "sig_bytes": 15131
     },
     {
       "q": 1,
-      "keygen": 462,
-      "sign": 1465,
-      "verify": 49,
-      "sig_bytes": 25542
+      "keygen": 92,
+      "sign": 232,
+      "verify": 15,
+      "sig_bytes": 39173
     },
     {
       "q": 2,
-      "keygen": 1384,
-      "sign": 4318,
-      "verify": 175,
-      "sig_bytes": 58640
+      "keygen": 184,
+      "sign": 455,
+      "verify": 35,
+      "sig_bytes": 101558
     }
   ],
-  "w_sweep": {
-    "note": "WOTS chain-width sweep with the real hash at each tier. digit_space sets security; equal digit space compares on cost alone. The former width w=13 with the 3-bit extractor was measured dominated (w=8 matches its security and signature size with ~38% fewer hash calls at tier 2) and the production width was REVISED to w=8 accordingly; the refuted configuration stays in the table for the record.",
-    "rows": [
-      {
-        "q": 0,
-        "config": "production (w=8, 3-bit digits)",
-        "w": 8,
-        "digit_space": 8,
-        "total_chains": 83,
-        "sig_chain_bytes": 2407,
-        "keygen_hash_calls": 665,
-        "sign_hash_calls": 371,
-        "verify_hash_calls": 293
-      },
-      {
-        "q": 0,
-        "config": "w13 (refuted former width)",
-        "w": 13,
-        "digit_space": 8,
-        "total_chains": 82,
-        "sig_chain_bytes": 2378,
-        "keygen_hash_calls": 1067,
-        "sign_hash_calls": 382,
-        "verify_hash_calls": 685
-      },
-      {
-        "q": 0,
-        "config": "w13-radix",
-        "w": 13,
-        "digit_space": 13,
-        "total_chains": 67,
-        "sig_chain_bytes": 1943,
-        "keygen_hash_calls": 872,
-        "sign_hash_calls": 466,
-        "verify_hash_calls": 406
-      },
-      {
-        "q": 0,
-        "config": "w16-slice4",
-        "w": 16,
-        "digit_space": 16,
-        "total_chains": 62,
-        "sig_chain_bytes": 1798,
-        "keygen_hash_calls": 993,
-        "sign_hash_calls": 528,
-        "verify_hash_calls": 464
-      },
-      {
-        "q": 2,
-        "config": "production (w=8, 3-bit digits)",
-        "w": 8,
-        "digit_space": 8,
-        "total_chains": 208,
-        "sig_chain_bytes": 15808,
-        "keygen_hash_calls": 1665,
-        "sign_hash_calls": 920,
-        "verify_hash_calls": 744
-      },
-      {
-        "q": 2,
-        "config": "w13 (refuted former width)",
-        "w": 13,
-        "digit_space": 8,
-        "total_chains": 208,
-        "sig_chain_bytes": 15808,
-        "keygen_hash_calls": 2705,
-        "sign_hash_calls": 931,
-        "verify_hash_calls": 1774
-      },
-      {
-        "q": 2,
-        "config": "w13-radix",
-        "w": 13,
-        "digit_space": 13,
-        "total_chains": 169,
-        "sig_chain_bytes": 12844,
-        "keygen_hash_calls": 2198,
-        "sign_hash_calls": 1183,
-        "verify_hash_calls": 1015
-      },
-      {
-        "q": 2,
-        "config": "w16-slice4",
-        "w": 16,
-        "digit_space": 16,
-        "total_chains": 156,
-        "sig_chain_bytes": 11856,
-        "keygen_hash_calls": 2497,
-        "sign_hash_calls": 1305,
-        "verify_hash_calls": 1191
-      }
-    ]
-  },
   "wasm": {
     "note": "SHA-256 of the deployed modules; republished with every redeploy.",
-    "phi_crypt_wasm_sha256": "ae8d2b62d687496a85d06539adb2a9d5f32dfb4aeeed22d18a9e4ba2e50f563d",
-    "phi_verifier_wasm_sha256": "8da0a81eeeaab8fdbbb5706b232dddda6cb7bde1fe70a52e06ecbd0b459750b1",
+    "phi_crypt_wasm_sha256": "7eec6282fe91392599a4d5018c38926dbc05b47b6b87548504f319be7950f156",
+    "phi_crypt_simd_wasm_sha256": "e5daa080404ee8ee24b6c8f3e9ef7ae2f9c2b5d9446aebda86c863dc7ee1ac6b",
+    "phi_verifier_wasm_sha256": "0696b35554419e6a37c9a6033a23858387edd405ed0beefe834e2c7722b03e2f",
+    "phi_quantum_wasm_sha256": "3b535051ea21e480238c7779f818ba8dcca39b8c7ac4137bf60f499b92c161d3",
     "emsdk_version": "emcc 3.1.61"
   },
-  "cipher_aead_mb_s": 1.8
+  "cipher_aead_mb_s": 2.1
 }
