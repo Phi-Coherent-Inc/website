@@ -1172,6 +1172,9 @@ footer {
       <h2 class="section-h2 reveal reveal-delay-1" id="cryptography-h2">
         Post-quantum by construction,<br>not by patch.
       </h2>
+      <div class="callout reveal" style="margin-top:20px; margin-bottom:28px;">
+        <strong>Pre-production · open for external review.</strong> Novel symmetric permutations (φHash, φSHAKE-W, AlgHash) and custom lattice parameters are under external cryptanalysis review and not yet for production deployment. Every root assumption, wire bound, ablation, and open review target is mapped on the <a href="cryptography-hardness.html" style="color:var(--accent,#c8a95a); font-weight:500;">Cryptography Hardness Map &rarr;</a>
+      </div>
       <div class="stat-grid">
         <div class="stat-card reveal reveal-delay-1">
           <div class="stat-num">2</div>
@@ -1186,42 +1189,42 @@ footer {
         <div class="stat-card reveal reveal-delay-3">
           <div class="stat-num">φKEM·φDSA</div>
           <div class="stat-title">Lattice arm held to a computed estimate</div>
-          <div class="stat-body">A Module-LWE KEM (φKEM) and a Module-LWE/SIS signature (φDSA), both over the suite's own parameters — judged by a <em>computed</em> lattice-reduction estimate, not test vectors. φ-KEM-304 reaches a quantum core-SVP cost of about 387. φDSA's shared-field rebase (one field across the proof system and the signature) derived a parameter set estimated, under the same estimator, to clear ML-DSA-87's own published SIS band on every axis: a ≈255-bit quantum forgery floor. Both well beyond NIST Category 5's 232-bit quantum floor under the core-SVP model — a deliberately conservative lower-bound model, not a gate-count comparison. External cryptanalysis review is in progress.</div>
+          <div class="stat-body">A Module-LWE KEM (φKEM) and a Module-LWE/SIS signature (φDSA), both over the suite's own parameters — judged by a <em>computed</em> core-SVP/BKZ estimate, not test vectors. φ-KEM-304 ("304" is the lattice-sizing bar, not an end-to-end CCA claim) estimates at ≈387-bit primal / ≈368-bit dual quantum core-SVP, with per-key oracle agility (<code>0x01</code> φSHAKE-W default or XOR combiners with Keccak / SHA-512) and zero φHash dependency. φDSA's shared-field parameter set clears ML-DSA-87 on every axis under the same estimator (≈255-bit quantum SIS strong-UF, ≈256-bit MLWE). All native lattice paths are Valgrind <code>ctgrind</code>-clean with zero hardware division instructions.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.2rem; letter-spacing:.04em;">Verify-in-proof</div>
-          <div class="stat-title">A signature checked <em>inside</em> a zero-knowledge proof</div>
-          <div class="stat-body">Putting φDSA on the suite's shared proof-system field was not cosmetic: it lets a signature be verified <em>inside</em> a recursive zero-knowledge proof, so a proof can carry an authorization it never reveals — "this transaction was authorised by the key holder," provable without disclosing the signature or the key. Two routes, both built and tested: a hash-leg one-time-signature authorization folded through the recursive wheel as a first-class statement, and the lattice signature's own verify relation arithmetized in the shared field (challenge, ring relation, and norm bound each checked in-circuit). The move that makes it fit: the ring equation, taken to the evaluation domain, becomes a handful of pointwise checks where the naïve form would need eight times the circuit width.</div>
+          <div class="stat-title">Signature verification <em>inside</em> a recursive proof</div>
+          <div class="stat-body">Putting φDSA on the suite's shared proof-system field (q = 1,342,832,641) makes its verification arithmetic circuit-native. Two distinct routes, both built and tested: (1) a <strong>hidden hash-leg authorization (Kind 9)</strong> folded through the recursive proof wheel without disclosing the witness, and (2) <strong>proof-carried φDSA verification (Kind 10, φDSA-algfs)</strong>, which proves the lattice ring relation A·z − c·t = w and response-norm bound in-circuit over the 64-round Poseidon/HADES <code>AlgHash</code> sponge while the verifier recomputes the challenge and NTT consistency from the public signature (the Kind-10 signature is public, not hidden). Evaluating the ring equation in the NTT domain turns it into pointwise checks at 8× smaller circuit width.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4">
           <div class="stat-num" style="font-size:1.4rem;">2<sup>−218</sup></div>
           <div class="stat-title">Reed–Muller reconciliation that earns its place</div>
-          <div class="stat-body">φKEM carries each message bit in a first-order Reed–Muller code, decoded by a Walsh–Hadamard transform. It is the one internal layer held to a measured falsification test: under its compressed 2,432-byte ciphertext, the code drives the decryption-failure probability from 2<sup>−52</sup> un-coded (not CCA-sound) to 2<sup>−218</sup> (nearly 90 bits past the 2<sup>−128</sup> FO bar). It is standard coding theory, not a golden-ratio trick, and it adds no hardness: security still reduces to Module-LWE. But without it the KEM is not CCA-sound.</div>
+          <div class="stat-body">φKEM carries each message bit in a first-order Reed–Muller code, decoded by a Walsh–Hadamard transform. It is the one internal layer held to a measured falsification test: under its compressed 2,432-byte ciphertext, the code drives the decryption-failure probability from 2<sup>−52</sup> un-coded (not CCA-sound) to 2<sup>−218</sup> i.i.d. (≤ 2<sup>−196</sup> correlated-norm bound — nearly 68 bits past the 2<sup>−128</sup> FO bar). It is standard coding theory, not a golden-ratio trick, and it adds no hardness: security still reduces to Module-LWE. But without it the KEM is not CCA-sound.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4">
           <div class="stat-num">0</div>
           <div class="stat-title">Algebraic assumptions, hash-only mode</div>
-          <div class="stat-body">Prefer the conservative path? Run φSign · φHash · φCipher standalone. No lattice, no curves, no factoring; security rests on hash collision resistance alone. The lattice arm is an option, never a requirement.</div>
+          <div class="stat-body">Prefer the conservative path? Run φSign · φHash · φCipher standalone. No lattice, no curves, no factoring; security rests on symmetric and hash-function assumptions alone (with stateful counter persistence for φSign, and tier-scaled FORS+C as rollback defense-in-depth). The lattice arm is an option, never a requirement.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1">
           <div class="stat-num">Drop-in</div>
-          <div class="stat-title">OpenSSL provider</div>
-          <div class="stat-body">A native φCrypt provider for OpenSSL. Existing applications gain post-quantum cryptography without code changes.</div>
+          <div class="stat-title">OpenSSL 3 provider</div>
+          <div class="stat-body">A native φCrypt provider for OpenSSL 3 exposing φHash, φCipher, φSign, φKEM, and φDSA by algorithm name through standard EVP APIs once loaded — pre-production, awaiting external review.</div>
         </div>
         <div class="stat-card reveal reveal-delay-2">
           <div class="stat-num">Native</div>
-          <div class="stat-title">Ecosystem-wide adoption</div>
-          <div class="stat-body">φQuic · φNet · φRPC · φSQLVFS · φAGI · React Native. Every layer of the stack implements φCrypt natively, from transport to storage to identity to mobile.</div>
+          <div class="stat-title">Ecosystem-wide integration</div>
+          <div class="stat-body">φQuic (research prototype, MAC-bound throughput) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.1rem; letter-spacing:.08em; color: var(--accent, #c8a95a);">Quantum Cryptography, Probed Live</div>
           <div class="stat-title">Simulation-probed quantum resistance across the attack surface</div>
           <div class="stat-body">
             Our quantum simulation suite stress-tested φCrypt against the principal known quantum attack vectors.
-            The strongest hash level achieves <strong>304-bit post-Grover preimage security</strong>, past NIST Category 5's quantum floor at the search-exponent level (categories themselves are defined by full gate-count attack costs on AES, so this is an exponent comparison, not a certified category claim). The fastest tier reaches 116-bit post-Grover, the Category 3 level on the same basis, so Category 5 deployments use the balanced tier or higher.
+            The strongest hash level achieves <strong>304-bit post-Grover preimage security</strong> (bounded by the 616-bit sponge capacity / 308-bit ceiling), past NIST Category 5's quantum floor at the search-exponent level (categories themselves are defined by full gate-count attack costs on AES, so this is an exponent comparison, not a certified category claim). The fastest tier reaches 116-bit post-Grover, the Category 3 level on the same basis, so Category 5-level deployments use the balanced tier or higher.
             Simon's algorithm and QFT period-finding, run live in the demo on a small truncation of φHash, find no hidden period, each with a positive control that recovers a planted period so the null result has teeth. This is a design-level, small-instance probe; full-scale resistance is an analytic argument, not a small-qubit experiment.
-            A full-scale quantum preimage attack on the strongest tier would require <strong>~1 million physical qubits</strong> and an estimated <strong>10<sup>85</sup> years</strong> on the most capable available hardware.
-            The lattice arm (φKEM · φDSA) reduces to Module-LWE; its parameters are held to a <strong>computed core-SVP / BKZ estimate</strong>, not to test vectors.
+            Under a surface-code fault-tolerant resource model (distance d=17, Heron R2-class physical error rate, 10<sup>4</sup> T-gates/s), a full-scale Grover preimage attack on the strongest tier is estimated at <strong>~1.05 million physical qubits</strong> and <strong>~10<sup>85</sup> years</strong>.
+            The lattice arm reduces to <strong>Module-LWE (φKEM)</strong> and <strong>Module-LWE/SIS (φDSA)</strong>; its parameters are held to a <strong>computed core-SVP / BKZ estimate</strong>, not to test vectors.
             End-to-end quantum key distribution integrated with φCrypt: verified 0% QBER on a noiseless simulated channel, with reliable eavesdropper detection above the 11% QBER error threshold.
             <a href="demos/quantum-cryptography.html" style="display:inline-block; margin-top:14px; color:var(--accent,#c8a95a); font-weight:500; text-decoration:none;">Verify it yourself in the interactive demo <span aria-hidden="true">→</span></a>
           </div>
@@ -1231,17 +1234,24 @@ footer {
         <span class="tag">Two independent PQ assumptions</span>
         <span class="tag">φKEM (Module-LWE KEM)</span>
         <span class="tag">φDSA (Module-LWE/SIS, shared-field)</span>
+        <span class="tag">Oracle-agile: φSHAKE-W · KP616 · S512X</span>
         <span class="tag">φAKE handshake · forward secrecy</span>
         <span class="tag">Hybrid KEM + hybrid signature</span>
         <span class="tag">Hash-based signatures (φSign)</span>
         <span class="tag">Hash-only mode: zero algebraic assumptions</span>
-        <span class="tag">OpenSSL provider</span>
-        <span class="tag">φQuic · φNet · φRPC · φSQLVFS · φAGI · React Native</span>
-        <span class="tag">NIST Category 5 (balanced tier+)</span>
-        <span class="tag">Quantum cryptography, probed live</span>
+        <span class="tag">ctgrind-clean + 0 hardware div</span>
+        <span class="tag">OpenSSL 3 provider</span>
+        <span class="tag">Past NIST Cat 5 search bar (tier 1+)</span>
         <span class="tag">AGPL + commercial license</span>
       </div>
       <div class="demo-grid" style="margin-top:30px;">
+        <a class="card demo-card reveal reveal-delay-1" href="cryptography-hardness.html" style="grid-column: 1 / -1;">
+          <span class="badge badge-phi" style="align-self:flex-end">5 mathematical roots · MILP · core-SVP · open review</span>
+          <span class="card-label">Technical Reference · Architecture &amp; Proofs</span>
+          <h3>Where the Hardness Comes From — Full Hardness Map</h3>
+          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the five mathematical roots, an 11-primitive dependency matrix, Module-LWE/SIS equations and CBD(3) noise profile for φKEM and φDSA, state diagrams and MILP trail bounds for the 21-round φHash and 28-round φSHAKE-W permutations, oracle-ID agility (0x01–0x04), what φ actually contributes (sizing, never hardness), and the open external cryptanalysis scope and reduced-round challenges.</p>
+          <span class="demo-launch">Read the full hardness map <span aria-hidden="true">→</span></span>
+        </a>
         <a class="card demo-card reveal reveal-delay-1" href="demos/cryptography.html">
           <span class="badge badge-phi" style="align-self:flex-end">φHash · φCipher · φSign · φKEM · φDSA</span>
           <span class="card-label">Cryptography · live in WebAssembly</span>

@@ -150,7 +150,9 @@
   <div class="cx-callout" style="margin-bottom:22px;">
     <strong>Pre-production.</strong> External cryptanalysis review is in progress and has not
     yet reported. Until it does, treat every number on this page as this team's own estimate,
-    not an audited guarantee.
+    not an audited guarantee. For the full root-by-root architecture, MILP bounds, core-SVP
+    profile, and open review targets, see the
+    <a href="../cryptography-hardness.html" style="color:var(--gold); font-weight:500;">Cryptography Hardness Map &rarr;</a>
   </div>
   <div class="cx-status" id="status">Loading WebAssembly module…</div>
   <noscript>
@@ -552,11 +554,17 @@
         <code>/.well-known/security.txt</code>). A confirmed break of any primitive here is
         treated as protocol-breaking across the suite.
         <br><br>
-        <strong>Constant-time posture.</strong> The cipher core is ctgrind-verified branchless
-        in its hardened build, and authentication comparisons are always branchless. Not yet
-        covered: the AEAD envelope, the signing paths, φHash itself, and φDSA's
-        secret-dependent NTT. These demo builds use the portable table-lookup backend, which
-        has the same cache-timing surface as table-based AES.
+        <strong>Constant-time posture.</strong> In native builds (<code>PHI_CRYPT_CT=ON</code> by default),
+        Valgrind <code>ctgrind</code> verifies zero secret-dependent branches or memory accesses
+        across the φCipher core, tweakable wide-blocks, <code>phi_hash</code>, <code>phi_hash_x8</code>,
+        <code>expand_key</code>, Encrypt-then-MAC AEAD, ΘCB3 AEAD, <code>ct_equal</code>,
+        <code>phishake_w</code>, <code>kem_oracle</code>, <code>kem::decaps</code>,
+        <code>dsa::keygen</code>, and <code>dsa::sign</code>, and an ISA audit enforces zero
+        hardware <code>div</code>/<code>idiv</code> instructions across <code>phi_lattice</code>
+        and <code>phi_cipher</code> object files on every build. Not yet <code>ctgrind</code>-verified:
+        <code>phi_sign</code>, GPU kernels (table-free by construction only), native ARM64 NEON
+        hardware, and browser SIMD128 <code>i8x16.swizzle</code> lowering (which depends on the
+        JS/WASM engine — hence the portable bitslice WASM module also remains shipped).
         <br><br>
         <strong>Verify the module you ran.</strong> SHA-256 of the deployed WebAssembly,
         restated at every redeploy: <span id="wasmHashes">loading…</span>

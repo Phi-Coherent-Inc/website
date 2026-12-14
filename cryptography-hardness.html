@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>φCoherent · Where the Hardness Comes From — Phi Suite Hardness Map</title>
+<meta name="description" content="Complete technical hardness map for phi-crypt-cpp and phi-lattice-cpp: five mathematical roots, 11-primitive dependency matrix, Module-LWE/SIS parameters, MILP trail bounds for φHash and φSHAKE-W, oracle-ID agility, constant-time posture, and open external review scope.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://phicoherent.com/cryptography-hardness.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://phicoherent.com/cryptography-hardness.html">
+<meta property="og:title" content="Where the Hardness in phi-crypt and phi-lattice Comes From">
+<meta property="og:description" content="Five mathematical roots, primitive dependency matrix, core-SVP and MILP trail bounds, oracle-ID agility, what φ actually contributes, and open external cryptanalysis challenges.">
+
+<!-- Icons -->
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#C9A830">
+
+<script>try{if(localStorage.getItem('phi-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script src="/assets/analytics.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #F3EDE2;
+  --surface:      #FAF7F1;
+  --surface-alt:  #EBE4D6;
+  --card:         #FFFFFF;
+  --code-bg:      #F5F1E8;
+  --gold:         #C9A830;
+  --gold-dim:     #8F6A10;
+  --gold-subtle:  rgba(180,138,20,0.10);
+  --gold-border:  rgba(160,118,18,0.28);
+  --text:         #1C1810;
+  --text-muted:   #554C3B;
+  --text-dim:     #867B68;
+  --border:       rgba(28,24,16,0.11);
+  --border-soft:  rgba(28,24,16,0.06);
+
+  /* Five root accents */
+  --c-lattice:    #0F766E;
+  --c-lattice-bg: rgba(15,118,110,0.08);
+  --c-lattice-bd: rgba(15,118,110,0.28);
+
+  --c-spn:        #1D4ED8;
+  --c-spn-bg:     rgba(29,78,216,0.08);
+  --c-spn-bd:     rgba(29,78,216,0.28);
+
+  --c-phihash:    #A16207;
+  --c-phihash-bg: rgba(161,98,7,0.09);
+  --c-phihash-bd: rgba(161,98,7,0.30);
+
+  --c-shake:      #6D28D9;
+  --c-shake-bg:   rgba(109,40,217,0.08);
+  --c-shake-bd:   rgba(109,40,217,0.28);
+
+  --c-std:        #475569;
+  --c-std-bg:     rgba(71,85,105,0.09);
+  --c-std-bd:     rgba(71,85,105,0.28);
+
+  --cell-rate:    #E2DDD2;
+  --cell-stroke:  #FAF7F1;
+}
+
+html[data-theme="dark"] {
+  --bg:           #131210;
+  --surface:      #1A1815;
+  --surface-alt:  #211F1B;
+  --card:         #1E1C18;
+  --code-bg:      #161411;
+  --gold:         #C9A830;
+  --gold-dim:     #E0BE52;
+  --gold-subtle:  rgba(201,168,48,0.12);
+  --gold-border:  rgba(201,168,48,0.26);
+  --text:         #EDE8DC;
+  --text-muted:   #B0A896;
+  --text-dim:     #7C7465;
+  --border:       rgba(237,232,220,0.12);
+  --border-soft:  rgba(237,232,220,0.06);
+
+  --c-lattice:    #2DD4BF;
+  --c-lattice-bg: rgba(45,212,191,0.10);
+  --c-lattice-bd: rgba(45,212,191,0.30);
+
+  --c-spn:        #60A5FA;
+  --c-spn-bg:     rgba(96,165,250,0.10);
+  --c-spn-bd:     rgba(96,165,250,0.30);
+
+  --c-phihash:    #EAB308;
+  --c-phihash-bg: rgba(234,179,8,0.10);
+  --c-phihash-bd: rgba(234,179,8,0.30);
+
+  --c-shake:      #A78BFA;
+  --c-shake-bg:   rgba(167,139,250,0.11);
+  --c-shake-bd:   rgba(167,139,250,0.32);
+
+  --c-std:        #94A3B8;
+  --c-std-bg:     rgba(148,163,184,0.10);
+  --c-std-bd:     rgba(148,163,184,0.28);
+
+  --cell-rate:    #302D27;
+  --cell-stroke:  #1E1C18;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  transition: background .25s ease, color .25s ease;
+}
+
+a { color: var(--gold-dim); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+code, .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+}
+
+/* ── Sticky Top Bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 28px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gold-border);
+}
+.topbar-home {
+  font-size: 13px; font-weight: 500; color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.topbar-home .phi { color: var(--gold); font-family: 'Newsreader', serif; font-size: 17px; }
+.topbar-nav {
+  display: flex; align-items: center; gap: 18px;
+  margin-left: auto;
+}
+.topbar-nav a {
+  font-size: 12.5px; color: var(--text-muted); white-space: nowrap;
+}
+.topbar-nav a:hover { color: var(--text); text-decoration: none; }
+.theme-btn {
+  background: none; border: 1px solid var(--gold-border); color: var(--text-muted);
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.theme-btn:hover { background: var(--gold-subtle); color: var(--text); }
+
+/* ── Page Shell ── */
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 46px 24px 96px;
+}
+
+.commit-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+h1.hero-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  max-width: 18ch;
+  margin-bottom: 20px;
+}
+.hero-lead {
+  font-size: 16.5px;
+  font-weight: 300;
+  line-height: 1.72;
+  color: var(--text-muted);
+  max-width: 74ch;
+  margin-bottom: 22px;
+}
+
+/* ── TOC strip ── */
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 22px 0 38px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.toc a {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  transition: border-color .15s, color .15s;
+}
+.toc a:hover { border-color: var(--gold); color: var(--text); text-decoration: none; }
+
+/* ── Section headings ── */
+section.hm-sec {
+  margin-top: 56px;
+  scroll-margin-top: 76px;
+}
+section.hm-sec:first-of-type { margin-top: 24px; }
+.hm-sec h2 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(24px, 3.2vw, 31px);
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.sec-intro {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 76ch;
+  margin-bottom: 22px;
+  line-height: 1.7;
+}
+
+/* ── Five Roots Grid ── */
+.roots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.root-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 20px 20px 22px;
+}
+.root-card.r-lattice { --accent: var(--c-lattice); }
+.root-card.r-spn     { --accent: var(--c-spn); }
+.root-card.r-phihash { --accent: var(--c-phihash); }
+.root-card.r-shake   { --accent: var(--c-shake); }
+.root-card.r-std     { --accent: var(--c-std); }
+
+.root-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.root-card h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.root-card p {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--text-muted);
+}
+
+/* ── Legend & Tables ── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+  font-size: 13px; color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 7px; }
+
+.table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table.hm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+table.hm-table th, table.hm-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+  text-align: left;
+}
+table.hm-table tr:last-child td { border-bottom: none; }
+table.hm-table thead th {
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.matrix th:not(:first-child),
+table.matrix td:not(:first-child) {
+  text-align: center;
+  min-width: 112px;
+}
+table.matrix td:first-child { min-width: 155px; }
+.prim-name { font-weight: 600; color: var(--text); display: block; margin-bottom: 3px; }
+.prim-ref  { font-size: 11.5px; color: var(--text-dim); line-height: 1.45; display: block; }
+.cell-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.38; margin-top: 6px; display: block; }
+.cell-or   { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); margin-top: 4px; display: block; }
+
+.col-lattice { color: var(--c-lattice) !important; }
+.col-spn     { color: var(--c-spn) !important; }
+.col-phihash { color: var(--c-phihash) !important; }
+.col-shake   { color: var(--c-shake) !important; }
+.col-std     { color: var(--c-std) !important; }
+
+.dot { width: 13px; height: 13px; display: inline-block; vertical-align: middle; }
+
+/* ── Formula / Step Cards ── */
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.spec-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.spec-card h3 {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.spec-card p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.code-block {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  white-space: pre;
+}
+.code-block .c-sec  { color: var(--c-phihash); }
+.code-block .c-pub  { color: var(--c-lattice); }
+.code-block .c-ora  { color: var(--c-shake); }
+.code-block .c-dim  { color: var(--text-dim); }
+.card-foot {
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+/* ── Callouts ── */
+.callout {
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--text-muted);
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.callout strong { color: var(--text); font-weight: 600; }
+.callout.c-lattice { background: var(--c-lattice-bg); border-color: var(--c-lattice-bd); }
+.callout.c-shake   { background: var(--c-shake-bg);   border-color: var(--c-shake-bd); }
+.callout.c-phihash { background: var(--c-phihash-bg); border-color: var(--c-phihash-bd); }
+.callout.c-gold    { background: var(--gold-subtle);  border-color: var(--gold-border); }
+
+/* ── Split layout for diagrams + tables / steps ── */
+.split-2 {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+.diagram-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.diagram-cap {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.diagram-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px;
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.swatch {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.swatch-sq {
+  width: 11px; height: 11px; border-radius: 2px; display: inline-block;
+}
+
+.round-steps { list-style: none; counter-reset: step; }
+.round-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 28px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--text-muted);
+}
+.round-steps li::before {
+  content: counter(step) ".";
+  position: absolute; left: 0; top: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.round-steps li strong { color: var(--text); }
+
+.badge-def {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+  background: var(--c-lattice-bg);
+  color: var(--c-lattice);
+  border: 1px solid var(--c-lattice-bd);
+}
+
+.num { font-family: 'JetBrains Mono', monospace; text-align: right; white-space: nowrap; }
+
+.sources-foot {
+  margin-top: 42px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+footer.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+  padding: 28px 24px;
+}
+.footer-inner {
+  max-width: 1020px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+  font-size: 12.5px; color: var(--text-dim);
+}
+.footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+.footer-links a { color: var(--text-muted); }
+
+@media (max-width: 860px) {
+  .roots-grid { grid-template-columns: 1fr 1fr; }
+  .card-grid-2, .split-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .topbar { padding: 10px 16px; gap: 10px; }
+  .topbar-nav a.hide-sm { display: none; }
+  .page { padding: 30px 16px 72px; }
+  .roots-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="topbar-home" href="/"><span class="phi">φ</span>Coherent Inc.</a>
+  <nav class="topbar-nav" aria-label="Page navigation">
+    <a href="/#cryptography" class="hide-sm">Overview</a>
+    <a href="/demos/cryptography.html">Live Crypto Demo</a>
+    <a href="/demos/quantum-cryptography.html" class="hide-sm">Quantum Audit Demo</a>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme">☀ / ☾</button>
+  </nav>
+</header>
+
+<main class="page">
+
+  <div class="commit-line">PHI-CRYPT-CPP 1DE451A &nbsp;·&nbsp; PHI-LATTICE-CPP 8D87C6D &nbsp;·&nbsp; 2026-12-14</div>
+  <h1 class="hero-title">Where the hardness in phi-crypt and phi-lattice comes from</h1>
+  <p class="hero-lead">
+    Five families of mathematics make this suite hard to break. Two are standard lattice
+    and block-cipher constructions. Two are permutations designed for this suite: <strong>φHash</strong>,
+    which carries signatures, authentication and key derivation, and <strong>φSHAKE-W</strong>, which
+    carries key exchange and φDSA's challenge hashing. The fifth is the standard hashes
+    Keccak and SHA-512, used as a bulk generator and as optional companion halves.
+    Key exchange does not use φHash, and every key names the oracle it uses.
+  </p>
+
+  <div class="callout c-gold">
+    <strong>Pre-production · open for independent cryptanalysis.</strong> The novel symmetric
+    permutations (<code>φHash</code>, <code>φSHAKE-W</code>, <code>AlgHash</code>) and custom lattice
+    parameters are under external review and not for production deployment until that review
+    reports. Lattice figures below are computed core-SVP estimates; symmetric trail bounds are
+    MILP-proven; security margins are measured distinguishers against the full round count.
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#roots">The five roots</a>
+    <a href="#matrix">Primitive dependency map</a>
+    <a href="#kem">φKEM (Module-LWE)</a>
+    <a href="#dsa">φDSA &amp; φDSA-ZK</a>
+    <a href="#phihash">φHash permutation</a>
+    <a href="#phishake-w">φSHAKE-W permutation</a>
+    <a href="#oracle-ids">Oracle IDs (0x01–0x04)</a>
+    <a href="#symmetric">φCipher &amp; φSign</a>
+    <a href="#phi-role">What φ contributes</a>
+    <a href="#review">Constant-time &amp; open review</a>
+  </nav>
+
+  <!-- ══════════════ 1. THE FIVE ROOTS ══════════════ -->
+  <section class="hm-sec" id="roots">
+    <h2>The roots</h2>
+    <div class="roots-grid">
+      <article class="root-card r-lattice">
+        <div class="root-kicker">Standard · Lattice</div>
+        <h3>Module-LWE and Module-SIS</h3>
+        <p>Finding a short secret vector hidden under small noise in a structured lattice. The same problem family as NIST's ML-KEM and ML-DSA. Carries φKEM and φDSA. The lattice hash LH rests on the related Ring-SIS problem.</p>
+      </article>
+      <article class="root-card r-spn">
+        <div class="root-kicker">Standard · SPN Components</div>
+        <h3>GF(2⁸) inverse S-box and Cauchy MDS</h3>
+        <p>AES-style confusion and diffusion: an S-box equal to the AES S-box XOR <code>0x66</code>, and Cauchy matrices that are MDS by theorem. Carries φCipher (and ΘCB3), and they are the S-box and column mix inside φHash.</p>
+      </article>
+      <article class="root-card r-phihash">
+        <div class="root-kicker">Suite Design · Symmetric</div>
+        <h3>The φHash permutation</h3>
+        <p>21 rounds over a 273-byte state, 616-bit capacity. At least 196 active S-boxes in any 4 rounds (MILP-proven). Carries φSign, the AEAD tag, φKDF, the cipher's key condensing and the hybrid-signature seed split.</p>
+      </article>
+      <article class="root-card r-shake">
+        <div class="root-kicker">Suite Design · Symmetric</div>
+        <h3>The φSHAKE-W permutation</h3>
+        <p>28 rounds over 256 cells of GF(2⁷), 616-bit capacity. At least 1,734 bits of trail weight in any 4 rounds (MILP). The default random oracle for all key exchange and for φDSA's six collision-critical hash roles.</p>
+      </article>
+      <article class="root-card r-std">
+        <div class="root-kicker">Standard · Hashes</div>
+        <h3>Keccak and SHA-512</h3>
+        <p>SHAKE-256 expands φDSA's matrix, secrets and masks from seeds. Keccak-p[1600] (as KP616) and SHA-512 (as S512X) are optional companion halves XORed with φSHAKE-W under oracle IDs <code>0x02</code> to <code>0x04</code>.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════════ 2. DEPENDENCY MATRIX ══════════════ -->
+  <section class="hm-sec" id="matrix">
+    <h2>What each primitive actually rests on</h2>
+    <p class="sec-intro">
+      One row per primitive, one column per root. A full dot means a break of that root breaks the
+      primitive directly. A half dot means a supporting role (key condensing, bulk expansion, a
+      seed split) that still matters. <strong>"or"</strong> marks a primitive that survives if either
+      side holds. The φSHAKE-W column is the key's oracle: φSHAKE-W alone under default ID <code>0x01</code>,
+      or φSHAKE-W XOR the standard hashes under <code>0x02</code> to <code>0x04</code>.
+    </p>
+
+    <div class="legend">
+      <span class="legend-item">
+        <svg class="dot" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>
+        load-bearing
+      </span>
+      <span class="legend-item">
+        <svg class="dot" viewBox="0 0 14 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/>
+        </svg>
+        supporting role
+      </span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="hm-table matrix">
+        <thead>
+          <tr>
+            <th>Primitive</th>
+            <th class="col-lattice">Module-LWE</th>
+            <th class="col-lattice">SIS family</th>
+            <th class="col-spn">φCipher SPN</th>
+            <th class="col-phihash">φHash</th>
+            <th class="col-shake">φSHAKE-W<br><span style="font-weight:400">(key's oracle)</span></th>
+            <th class="col-std">Keccak /<br>SHA-512</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="prim-name">φKEM via <code>phi::pqc</code></span><span class="prim-ref">SPEC §7a, kem_oracle.cpp</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">secret key</span></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">FO oracles G, H, KDF</span></td>
+            <td class="col-std"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">opt-in half, 0x02–0x04</span></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">φDSA</span><span class="prim-ref">SPEC §7b, phi-lattice dsa.cpp</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">key secrecy</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">forgery</span></td>
+            <td></td>
+            <td></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">seed split, tr, μ, ρ″, c̃, challenge c</span></td>
+            <td class="col-std"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">SHAKE-256 expands A, s, y</span></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">φSign (stateful)</span><span class="prim-ref">phi_sign_core.hpp: WOTS+C, FORS+C, Merkle</span></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">second preimage, target collision</span></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">φCipher</span><span class="prim-ref">phi_cipher.cpp round loop</span></td>
+            <td></td>
+            <td></td>
+            <td class="col-spn"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">13 SPN rounds</span></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">master key condensed</span></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">AEAD (EtM &amp; ΘCB3)</span><span class="prim-ref">phi_cipher.cpp: aead_mac / theta_aead</span></td>
+            <td></td>
+            <td></td>
+            <td class="col-spn"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">confidentiality (&amp; ΘCB3 tag)</span></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">EtM integrity tag</span></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">φKDF</span><span class="prim-ref">phi_kdf.cpp: phi_hash(q=3)</span></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">seed digest &amp; 4-round mixes</span></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">φAKE handshake</span><span class="prim-ref">SPEC §7c: ephemeral φKEM + φDSA</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">identity signatures</span></td>
+            <td></td>
+            <td></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">transcript, KDF, MACs &amp; φDSA</span></td>
+            <td class="col-std"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">inside φDSA</span></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">Hybrid KEM</span><span class="prim-ref">SPEC §7a combiner</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-or">or</span></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">plus secret context the caller supplies</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">PKE (KEM-DEM)</span><span class="prim-ref">SPEC §7a, HPKE pattern</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg></td>
+            <td></td>
+            <td class="col-spn"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">AEAD</span></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">AEAD tag</span></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">DEM key</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">Hybrid signature</span><span class="prim-ref">SPEC §7b, hybrid_sig_keygen</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">and SIS, or φHash</span></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg></td>
+            <td></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">φSign leg &amp; seed split</span></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">φDSA leg's roles</span></td>
+            <td class="col-std"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg></td>
+          </tr>
+          <tr>
+            <td><span class="prim-name">Dual digest <code>φHash ‖ LH</code></span><span class="prim-ref">phi-lattice SPEC §16, public data only</span></td>
+            <td></td>
+            <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-or">or</span><span class="cell-note">LH, Ring-SIS</span></td>
+            <td></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">collision resistance</span></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sec-intro" style="margin-top:16px; margin-bottom:0;">
+      <strong>φHash</strong> appears in 7 of the 11 rows and <strong>φSHAKE-W</strong> in 6.
+      Key exchange (φKEM, the hybrid KEM, φAKE) uses no φHash. Two rows use both: PKE, whose DEM
+      key comes from φSHAKE-W and whose AEAD tag is φHash, and the hybrid signature, where
+      φSHAKE-W serves only the φDSA leg.
+    </p>
+  </section>
+
+  <!-- ══════════════ 3. LATTICE SIDE: φKEM ══════════════ -->
+  <section class="hm-sec" id="kem">
+    <h2>Lattice side: φKEM</h2>
+    <p class="sec-intro">
+      The ring is <code>Z₃₃₂₉[x] / (x⁵¹² + 1)</code>: polynomials of degree below 512 with coefficients
+      mod 3329, where <code>x⁵¹²</code> wraps around to <code>−1</code>. Vectors hold <code>k = 3</code>
+      such polynomials, so the hidden secret has <code>3 × 512 = 1,536</code> unknown coefficients
+      (<code>params.hpp:28 PHI_KEM_Q2{512, 3, 3329, 3, 3}</code>).
+    </p>
+
+    <div class="card-grid-2">
+      <div class="spec-card">
+        <h3>Key generation</h3>
+        <div class="code-block">A ← expand(ρ)        <span class="c-dim">3×3 uniform polys</span>
+<span class="c-sec">s, e ← CBD(η = 3)</span>    <span class="c-dim">small, secret</span>
+<span class="c-pub">b = A·s + e</span>          pk = ID ‖ (ρ, b)</div>
+        <div class="card-foot">woven_kem.cpp, kem_fo.cpp</div>
+      </div>
+
+      <div class="spec-card">
+        <h3>Encapsulation</h3>
+        <div class="code-block"><span class="c-sec">r, e₂, e₃ ← CBD(3)</span>   coins = G(m, H(pk))
+<span class="c-pub">u = Aᵀ·r + e₂</span>
+<span class="c-pub">v = bᵀ·r + e₃ + Enc(m)</span>
+compress u to mod 1597, v to mod 29</div>
+        <div class="card-foot">G, H and the KDF are the key's oracle, role Fo</div>
+      </div>
+
+      <div class="spec-card">
+        <h3>Decapsulation</h3>
+        <div class="code-block">w = v − sᵀ·u
+  = Enc(m) + (eᵀr − sᵀe₂ + e₃)
+m′ = RM(1,3) decode(w)
+re-encrypt, compare in constant time,
+pick K or the rejection key</div>
+        <div class="card-foot">the oracle comes only from the key's ID byte</div>
+      </div>
+
+      <div class="callout c-lattice" style="margin:0;">
+        <strong>Where the hardness is.</strong> An attacker sees <code>A</code> and <code>b = A·s + e</code>.
+        Recovering <code>s</code>, or telling <code>b</code> from random, is Module-LWE. The best primal attack
+        needs BKZ block size <code>β = 1462</code>: <strong>426.9 bits classical, 387.4 bits quantum</strong>
+        (dual-BKZ <code>β = 1390</code> → 405.9 / 368.4 bits; core-SVP, <code>phi-lattice SPEC §15</code>).
+        The FO transform lifts this to chosen-ciphertext security with its hash modelled as a random oracle
+        (<code>φSHAKE-W</code> by default, or XORed with Keccak / SHA-512 under IDs <code>0x02</code>–<code>0x04</code>).
+        Note: <em>"304"</em> in <code>φ-KEM-304</code> names the suite's <code>q=2</code> lattice-sizing bar, not a
+        304-bit end-to-end CCA bound (correlated-norm DFR caps classical ROM failure-finding near ~196 bits,
+        and the 32-byte shared secret <code>K</code> carries 256-bit classical / 128-bit naive Grover strength).
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="diagram-box">
+        <svg viewBox="0 0 380 225" width="100%" role="img" aria-label="Centered binomial distribution CBD(3) probabilities from -3 to +3">
+          <!-- Y-axis gridlines -->
+          <g stroke="currentColor" stroke-opacity="0.12" stroke-width="1">
+            <line x1="48" y1="30"  x2="362" y2="30"/>
+            <line x1="48" y1="80"  x2="362" y2="80"/>
+            <line x1="48" y1="130" x2="362" y2="130"/>
+            <line x1="48" y1="180" x2="362" y2="180" stroke-opacity="0.32"/>
+          </g>
+          <!-- Y labels -->
+          <g font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--text-dim)" text-anchor="end">
+            <text x="41" y="34">0.3</text>
+            <text x="41" y="84">0.2</text>
+            <text x="41" y="134">0.1</text>
+            <text x="41" y="184">0</text>
+          </g>
+          <!-- Bars: scale 0.3 = 150px => 500px per 1.0 -->
+          <!-- 1/64=0.015625 (7.8px), 6/64=0.09375 (46.9px), 15/64=0.234375 (117.2px), 20/64=0.3125 (156.25px) -->
+          <g fill="var(--c-lattice)">
+            <rect x="60"  y="172.2" width="32" height="7.8"   rx="3"/>
+            <rect x="104" y="133.1" width="32" height="46.9"  rx="3"/>
+            <rect x="148" y="62.8"  width="32" height="117.2" rx="3"/>
+            <rect x="192" y="23.8"  width="32" height="156.2" rx="3"/>
+            <rect x="236" y="62.8"  width="32" height="117.2" rx="3"/>
+            <rect x="280" y="133.1" width="32" height="46.9"  rx="3"/>
+            <rect x="324" y="172.2" width="32" height="7.8"   rx="3"/>
+          </g>
+          <!-- Bar value labels -->
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="var(--text-dim)" text-anchor="middle">
+            <text x="76"  y="167">1/64</text>
+            <text x="120" y="128">6/64</text>
+            <text x="164" y="57">15/64</text>
+            <text x="208" y="18">20/64</text>
+            <text x="252" y="57">15/64</text>
+            <text x="296" y="128">6/64</text>
+            <text x="340" y="167">1/64</text>
+          </g>
+          <!-- X labels -->
+          <g font-family="JetBrains Mono, monospace" font-size="11" fill="var(--text-muted)" text-anchor="middle">
+            <text x="76"  y="198">−3</text>
+            <text x="120" y="198">−2</text>
+            <text x="164" y="198">−1</text>
+            <text x="208" y="198">0</text>
+            <text x="252" y="198">1</text>
+            <text x="296" y="198">2</text>
+            <text x="340" y="198">3</text>
+          </g>
+          <text x="208" y="218" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--text-dim)" text-anchor="middle">coefficient value of s or e</text>
+        </svg>
+        <p class="diagram-cap">
+          <strong>The noise.</strong> Each secret and error coefficient is the difference of two sums of 3
+          random bits, so it lands in <code>−3..3</code> with these exact probabilities. That small, known
+          spread keeps decryption correct while still hiding <code>s</code>.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="hm-table">
+          <thead>
+            <tr><th>Parameter</th><th>Value</th><th>Role in hardness</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>n · k</code></td><td><code>512 · 3 = 1536</code></td><td>Lattice dimension; the main security lever</td></tr>
+            <tr><td><code>q</code></td><td><code>3329</code></td><td>Same modulus as ML-KEM; noise-to-modulus ratio</td></tr>
+            <tr><td><code>η</code></td><td><code>3</code></td><td>Noise width; wider is harder but fails more often</td></tr>
+            <tr><td>ct moduli</td><td><code>1597, 29</code></td><td>Division-free 36-bit Barrett rounding; size and failure-rate choice</td></tr>
+            <tr><td><code>RM(1,3)</code></td><td><code>8 coeffs → 4 bits</code></td><td>Correctness: failure rate <code>2⁻²¹⁷·⁷</code> (i.i.d.), <code>≤ 2⁻¹⁹⁵·⁹</code> (correlated bound)</td></tr>
+            <tr><td>FO transform</td><td>implicit rejection</td><td>Lifts CPA hardness to CCA; needs the key's oracle to act as a random oracle</td></tr>
+            <tr><td>Wire</td><td><code>pk 2381 · sk 4793 · ct 2432</code></td><td><code>pk</code> and <code>sk</code> start with the oracle ID byte; an unknown ID is refused before any work</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 4. LATTICE SIDE: φDSA ══════════════ -->
+  <section class="hm-sec" id="dsa">
+    <h2>Lattice side: φDSA &amp; φDSA-ZK</h2>
+    <p class="sec-intro">
+      A Dilithium-style Fiat–Shamir-with-aborts signature over the STARK field
+      <code>q = 1,342,832,641</code>, so signatures can be checked inside the recursion circuits.
+      Ring degree <code>256</code>, module <code>9 × 9</code>, secrets in <code>−7..7</code>.
+      Keys carry the oracle ID: <code>pk = ID ‖ ρ ‖ t₁ = 4,641 bytes</code>, signature <code>6,222 bytes</code>.
+    </p>
+
+    <div class="card-grid-2">
+      <div class="spec-card">
+        <h3>Keys</h3>
+        <div class="code-block"><span class="c-ora">(ρ, ρ′, K) ← O_Seed(seed)</span>
+A ← SHAKE(ρ),   <span class="c-sec">s₁, s₂ ← SHAKE(ρ′)</span>
+<span class="c-pub">t = A·s₁ + s₂</span>
+<span class="c-ora">tr ← O_Tr(pk)</span>
+<span class="c-dim">Hiding s₁ is Module-LWE.</span></div>
+      </div>
+
+      <div class="spec-card">
+        <h3>Signing loop</h3>
+        <div class="code-block"><span class="c-ora">μ  ← O_Mu(tr, msg)</span>
+<span class="c-ora">ρ″ ← O_Rho(K, rnd, μ)</span>     <span class="c-dim">rnd: 32 fresh bytes</span>
+y  ← SHAKE(ρ″),  ‖y‖∞ ≤ 2²⁰
+<span class="c-ora">c̃  ← O_Challenge(μ, w₁ at 9 bits)</span>
+<span class="c-ora">c  ← O_Ball(c̃)</span>            <span class="c-dim">47 × ±1, 21 × ±2</span>
+<span class="c-pub">z  = y + c·s₁</span>
+reject if ‖z‖∞ ≥ 2²⁰ − 623 (plus r₀, ct₀, hint gates)</div>
+        <div class="card-foot">SPEC §7b call map; O = the key's oracle, domains 25..48</div>
+      </div>
+
+      <div class="spec-card" style="grid-column: 1 / -1;">
+        <h3>Why it is hard to forge</h3>
+        <p>
+          Rejection sampling makes <code>z</code> statistically independent of <code>s₁</code>. Forging means finding
+          a short vector solving <code>A·z − c·t ≈ w</code>, which is Module-SIS, or breaking the oracle that computes
+          <code>μ</code> and <code>c̃</code>. Under core-SVP the parameter set scores <strong>MLWE 282.4 classical / 256.3
+          quantum</strong> bits, <strong>SIS strong-UF 280.6 / 254.7</strong> (norm-below-<code>q</code> regime
+          <code>ℓ₂/Q = 0.436</code>), and <strong>SIS UF 295.8 / 268.4</strong> — clearing ML-DSA-87 under the same
+          formulas on every axis, with a <strong>335.02-bit</strong> Fibonacci-graded challenge (<code>‖c‖₁ = F(11) = 89</code>;
+          <code>phi-lattice SPEC §14</code>).
+        </p>
+      </div>
+    </div>
+
+    <div class="callout c-shake">
+      <strong>Why the split — and how φDSA-ZK works.</strong> The calls whose failure gives forgeries
+      (<code>μ</code>, <code>c̃</code>, the challenge) or key recovery from chosen inputs (the seed split, <code>ρ″</code>)
+      go to the key's oracle. SHAKE-256 is left only as a generator on uniformly random or public seeds, which is
+      the weakest demand one can place on a hash. Signing is hedged by default, including the zero-knowledge variant.
+      <code>φDSA-ZK</code> keeps <code>tr</code>, <code>μ</code>, <code>c̃</code> and the challenge on <strong>AlgHash</strong>
+      — a 64-round (8 full + 56 partial) original Poseidon/HADES sponge over <code>q = 1,342,832,641</code> with
+      <code>t = 54</code> lanes (rate 36, capacity <code>L(6) = 18</code> = 540 bits, dense <code>54×54</code> Cauchy MDS,
+      <code>S(x) = x⁷</code>) — so circuits can verify them. In the deployed Kind-10 verifier demo, the ring relation and
+      norm bound are proof-carried while the verifier recomputes the challenge and NTT consistency from the public
+      signature (the signature is public; hidden authorization is Kind 9).
+    </div>
+  </section>
+
+  <!-- ══════════════ 5. SUITE PERMUTATION: φHash ══════════════ -->
+  <section class="hm-sec" id="phihash">
+    <h2>Suite permutation: φHash</h2>
+
+    <div class="split-2">
+      <div class="diagram-box">
+        <div id="phihashGrid"></div>
+        <div class="diagram-meta">
+          <span>13 × 21 = 273 bytes</span>
+          <span class="swatch"><span class="swatch-sq" style="background:var(--c-phihash)"></span>capacity (77 B = 616 bits)</span>
+        </div>
+        <p class="diagram-cap">
+          <strong>The state.</strong> Bytes <code>0</code> to <code>195</code> are the rate. The last 77 bytes,
+          616 bits, are never exposed; that caps generic attacks at 308 bits. Capacity bytes
+          <code>196</code> to <code>198</code> carry the construction tag, the tier <code>q</code> and the
+          domain, so each use starts from its own initial value (<code>SPEC §4.1</code>).
+        </p>
+      </div>
+
+      <div>
+        <h3 style="font-size:15.5px; margin-bottom:14px;">One round, repeated 21 times <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §4.1, phi_hash.cpp</span></h3>
+        <ol class="round-steps">
+          <li><strong>SubBytes</strong> on all 273 bytes: <code>x⁻¹</code> in <code>GF(2⁸)</code>, then an affine map. Equal to the AES S-box XOR <code>0x66</code>: differential uniformity 4, max Walsh 32, degree 7.</li>
+          <li><strong>Golden twist.</strong> Row <code>i</code> rotates left by <code>twist[r][i]</code>. In every round the 13 offsets are distinct mod 21, so a column's bytes go to 13 different columns.</li>
+          <li><strong>MixColumns.</strong> Every 13-byte column is multiplied by the <code>13×13</code> Cauchy MDS matrix shared with φCipher, branch number 14.</li>
+          <li><strong>Round constants.</strong> Each <code>(round, byte)</code> position gets its own golden-Weyl constant, so no round commutes with a column rotation.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:20px;">
+      <table class="hm-table">
+        <thead>
+          <tr>
+            <th>Rounds</th>
+            <th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">21</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Minimum active S-boxes, differential and linear (MILP, proven)</td>
+            <td class="num">1</td><td class="num">14</td><td class="num">27</td><td class="num">196</td><td class="num">&ge; 981</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout c-phihash">
+      <strong>Bounds and margin.</strong> With the S-box's maximum probability of <code>2⁻⁶</code>, any 4-round
+      characteristic has probability at most <code>2⁻¹¹⁷⁶</code>, against the 308-bit target that needs only 52
+      active S-boxes. Full dependency, where every output byte depends on every input byte, is reached after
+      3 rounds. The furthest measured distinguisher covers 5 rounds (a zero-sum at <code>2⁸</code>); central
+      estimates reach 6 to 8 rounds, and a pessimistic rebound estimate about 11. The margin is
+      <strong>16 rounds measured, 13 to 15 central, about 10 pessimistic</strong> (<code>SPEC §9.6</code>).
+      Each of the five gates (γ, φ, π, e, δ) has a pre-registered ablation that breaks a stated bound when
+      its component is removed.
+    </div>
+  </section>
+
+  <!-- ══════════════ 6. SUITE PERMUTATION: φSHAKE-W ══════════════ -->
+  <section class="hm-sec" id="phishake-w">
+    <h2>Suite permutation: φSHAKE-W</h2>
+
+    <div class="split-2">
+      <div class="diagram-box">
+        <div id="phishakeGrid"></div>
+        <div class="diagram-meta">
+          <span>16 × 16 cells × 7 bits = 1,792 bits</span>
+          <span class="swatch"><span class="swatch-sq" style="background:var(--c-shake)"></span>capacity (88 cells = 616 bits)</span>
+        </div>
+        <p class="diagram-cap">
+          <strong>The state.</strong> Cells <code>0</code> to <code>167</code> are the rate, 147 bytes.
+          Cells <code>168</code> to <code>255</code>, 616 bits, are the capacity, the same as φHash.
+          Cells <code>168</code>, <code>169</code> and <code>170</code> hold the construction tag <code>0x57</code>,
+          <code>q</code> and the domain (<code>SPEC §7d</code>).
+        </p>
+      </div>
+
+      <div>
+        <h3 style="font-size:15.5px; margin-bottom:14px;">One round, repeated 28 times <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §7d, phishake_w.cpp</span></h3>
+        <ol class="round-steps">
+          <li><strong>S-box</strong> on every cell: <code>a ← A(a⁵⁷)</code>. <code>x⁵⁷</code> is a Kasami power map over <code>GF(2⁷)</code>: almost bent, differential uniformity 2, max Walsh 16, degree 4 (its inverse also degree 4). <code>A</code> is a SHAKE-derived affine map with constant <code>117</code>.</li>
+          <li><strong>Twist.</strong> Row <code>r</code> rotates by <code>5r + i</code> in round <code>i</code>.</li>
+          <li><strong>Mix.</strong> Every column is multiplied by <code>M = C_g¹⁶</code>, a Reed–Solomon companion matrix. MDS was proven exhaustively over all <code>601,080,389</code> square minors; branch number 17.</li>
+          <li><strong>Round constants</strong> from <code>SHAKE-256("phiSHAKE-W/v1/round-constants")</code>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:20px;">
+      <table class="hm-table">
+        <thead>
+          <tr><th>Pole</th><th>Component</th><th>Role in hardness</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-shake"><strong>φ Order</strong></td><td>MDS mix <code>M</code>, branch 17</td><td>the trail bound of 1,734 bits per 4 rounds</td></tr>
+          <tr><td class="col-shake"><strong>π Phase</strong></td><td>the twist <code>5r + i</code></td><td>diffusion between columns</td></tr>
+          <tr><td class="col-shake"><strong>e Entropy</strong></td><td>Kasami <code>x⁵⁷</code> (differential 2, Walsh 16)</td><td>per-S-box resistance to differential and linear attacks</td></tr>
+          <tr><td class="col-shake"><strong>δ Irregularity</strong></td><td><code>x⁵⁷</code> with the affine map <code>A</code></td><td>algebraic and structural irregularity; <code>A</code> breaks the power map's symmetries</td></tr>
+          <tr><td class="col-shake"><strong>γ Floor</strong></td><td>616-bit capacity, SHAKE-derived constants</td><td>generic sponge bound and rotation symmetry breaking</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout c-shake">
+      <strong>Bounds and margin.</strong> A MILP search proves at least <strong>1,734 bits of trail weight</strong>
+      (289 active S-boxes) in any 4 rounds, for differential and linear trails alike, against φHash's 1,176.
+      Full dependency comes after 2 rounds. The furthest measured distinguisher reaches 7 rounds at
+      <code>2²⁹</code>, a margin of <strong>21 rounds measured, 19 to 20 central, 17 pessimistic</strong>
+      (the pessimistic figure allows 2 more rounds for the division property). Design record:
+      <code>docs/PHISHAKE_PHASE2_2026-12-12.md</code>.
+    </div>
+  </section>
+
+  <!-- ══════════════ 7. ORACLE IDs ══════════════ -->
+  <section class="hm-sec" id="oracle-ids">
+    <h2>Oracle IDs</h2>
+    <p class="sec-intro">
+      Every φKEM and φDSA key names its oracle in its first byte. Sign, verify, encapsulation and
+      decapsulation take the oracle only from the key, and an unknown ID is refused before any
+      work. Each <code>(ID, role)</code> pair has its own domain: <code>1</code> to <code>24</code> for
+      key exchange, <code>25</code> to <code>48</code> for φDSA, all distinct.
+    </p>
+
+    <div class="table-wrap">
+      <table class="hm-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Oracle</th>
+            <th>Holds if</th>
+            <th class="num">φKEM keygen µs</th>
+            <th class="num">φDSA sign µs (mean)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>0x01</code></td>
+            <td>φSHAKE-W <span class="badge-def">default</span></td>
+            <td>φSHAKE-W holds</td>
+            <td class="num">313</td>
+            <td class="num">839</td>
+          </tr>
+          <tr>
+            <td><code>0x02</code></td>
+            <td>φSHAKE-W ⊕ KP616 (Keccak-p[1600])</td>
+            <td>either half holds</td>
+            <td class="num">373</td>
+            <td class="num">949</td>
+          </tr>
+          <tr>
+            <td><code>0x03</code></td>
+            <td>φSHAKE-W ⊕ S512X (SHA-512 MGF1)</td>
+            <td>either half holds</td>
+            <td class="num">392</td>
+            <td class="num">936</td>
+          </tr>
+          <tr>
+            <td><code>0x04</code></td>
+            <td>all three (φSHAKE-W ⊕ KP616 ⊕ S512X)</td>
+            <td>any one half holds</td>
+            <td class="num">469</td>
+            <td class="num">1033</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="diagram-cap" style="margin-top:10px;">
+      Timings measured on an AMD Ryzen 9 5900XT with AVX2 (<code>SPEC §7d, §7b</code>). For comparison,
+      φDSA on plain SHAKE-256 signs in <code>420 µs</code> mean. Combiner lifting from IPM/ICM to ROM is
+      presently a proof sketch not yet independently checked (<code>SPEC §7d</code>).
+    </p>
+  </section>
+
+  <!-- ══════════════ 8. SYMMETRIC SIDE ══════════════ -->
+  <section class="hm-sec" id="symmetric">
+    <h2>Symmetric side: φCipher and φSign</h2>
+
+    <div class="card-grid-2">
+      <div class="spec-card">
+        <h3>φCipher, 13 rounds on a 273-byte block</h3>
+        <div class="code-block">SubBytes      S(x) = A(x⁻¹) ⊕ 0x05
+ShiftRows
+MDS columns   13×13 Cauchy matrix
+MDS rows      21×21 Cauchy matrix
+AddRoundKey</div>
+        <p style="margin-top:12px;">
+          The affine map is AES's with a different constant, so the S-box inherits AES's best-possible
+          differential (4) and linear (32) figures. Cauchy matrices are MDS by theorem (branch numbers
+          14 and 22; 34 for the combined 2-round layer, &ge;205 active S-boxes over 13 rounds →
+          <code>p_diff ≤ 2⁻¹²³⁰</code>). Ships both Encrypt-then-MAC (<code>aead_encrypt</code>) and
+          single-pass wide-block <code>ΘCB3</code> (<code>theta_aead_encrypt</code>). Round keys come
+          from a key that φHash first condenses. φHash shares the same S-box and <code>13×13</code> matrix.
+        </p>
+        <div class="card-foot">phi_cipher.cpp · ctgrind-clean · 0 hardware div</div>
+      </div>
+
+      <div class="spec-card">
+        <h3>φSign, hash-based and stateful</h3>
+        <div class="code-block">3 tree layers × height 7
+= 2²¹ signatures per key
+WOTS+C chains (w = 8) sign each node
+FORS+C: 34 / 55 / 89 trees of height 7 (q = 0/1/2)
+leaf picked by a counter, never reused</div>
+        <p style="margin-top:12px;">
+          No algebra at all: forging means finding a second preimage or target collision in φHash,
+          so φSign is as strong as φHash provided the monotonic counter is never reused (durable
+          reserve-then-sign hook). Tier-scaled <code>FORS+C</code> (<code>F(q+9) = 34/55/89</code> trees)
+          is retained at the leaves as defense-in-depth against accidental state rollback / VM snapshot
+          reuse. Native multi-core signing at tier <code>q = 2</code> measures ~0.18 s keygen /
+          ~0.45 s first sign / ~0.035 s verify (101,558 B signature).
+        </p>
+        <div class="card-foot">phi_sign_core.hpp · zero lattice assumptions</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 9. WHAT φ CONTRIBUTES ══════════════ -->
+  <section class="hm-sec" id="phi-role">
+    <h2>What φ contributes</h2>
+    <p class="sec-intro">
+      φ and the Fibonacci and Lucas numbers fix sizes and counts. <strong>None of them makes anything
+      harder to break</strong>; the hardness comes from the five roots above. Both SPECs say this, and
+      the code agrees. φSHAKE-W's S-box map and constants come from SHAKE-256 and field theory,
+      not from φ.
+    </p>
+
+    <div class="table-wrap">
+      <table class="hm-table">
+        <thead>
+          <tr><th>Constant</th><th>Where</th><th>What it sets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>273 = 13 × 21 = F(7)·F(8)</code></td><td>φHash, φCipher</td><td>State and block size</td></tr>
+          <tr><td><code>21 = F(8), 13 = F(7)</code></td><td>φHash, φCipher</td><td>Round counts</td></tr>
+          <tr><td><code>77 bytes = 616 bits</code></td><td>φHash, φSHAKE-W, KP616</td><td>Capacity: generic bound 308 bits</td></tr>
+          <tr><td><code>L(q+7) = 29, 47, 76, 123 B</code></td><td>φHash tiers</td><td>Output length per tier <code>q</code></td></tr>
+          <tr><td><code>1597 = F(17), 29 = L(7)</code></td><td>φKEM</td><td>Ciphertext compression moduli</td></tr>
+          <tr><td><code>47 = L(8), 21 = F(8), 89 = F(11)</code></td><td>φDSA</td><td>Challenge weights and <code>‖c‖₁</code></td></tr>
+          <tr><td><code>3 = L(2), 7 = L(4), F(q+9) = 34/55/89/144</code></td><td>φSign</td><td>Hypertree layers, tree height, tier-scaled FORS+C trees</td></tr>
+          <tr><td><code>18 = L(6)</code></td><td>AlgHash (<code>φDSA-ZK</code>)</td><td>Capacity &amp; digest lanes (540 bits, 256-bit security tier)</td></tr>
+          <tr><td><code>76 = L(9) bytes</code></td><td>seeds, <code>c̃</code></td><td>Seed and challenge-hash length</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════ 10. CONSTANT-TIME & OPEN EXTERNAL REVIEW ══════════════ -->
+  <section class="hm-sec" id="review">
+    <h2>Constant-time posture &amp; open external review</h2>
+
+    <div class="callout c-shake">
+      <strong>φHash, φSHAKE-W, and AlgHash are open for external review.</strong> The specifications,
+      reference implementations, pinned KAT vectors, MILP/MDS verifiers, and reduced-round challenges
+      live in <code>phi-crypt-cpp</code> (<code>SPEC.md</code> §4, §7d, §9, §12,
+      <code>docs/PHISHAKE_PHASE2_2026-12-12.md</code>, <code>docs/SECURITY.md</code>, and
+      <code>docs/EXTERNAL_AUDIT_PACKAGE.md</code>). Report findings to
+      <a href="mailto:jbadwal@indinuity.com">jbadwal@indinuity.com</a>
+      (<code>/.well-known/security.txt</code>).
+    </div>
+
+    <div class="table-wrap">
+      <table class="hm-table">
+        <thead>
+          <tr><th>Subject</th><th>Review scope &amp; current posture</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-shake"><strong>φSHAKE-W</strong></td>
+            <td>The Kasami S-box <code>x⁵⁷</code> and the rule that selects <code>A</code>; division property; Gröbner-basis and CICO attacks; rebound path search. Public reduced-round challenges open: <code>CICO-3..10</code>, <code>CICO0-3..10</code>, <code>ZSUM-8..10</code> (<code>tools/cryptanalysis/phishake_w_challenge.py</code>).</td>
+          </tr>
+          <tr>
+            <td class="col-phihash"><strong>φHash</strong></td>
+            <td>Differentials and linear hulls with clustering; division property; Gröbner-basis attacks; preimages at 3+ rounds. Public reduced-round challenges open: <code>PRE-3..8</code>, <code>COL-2..8</code>, <code>KDF-4</code> (<code>tools/cryptanalysis/phihash_challenge/</code>).</td>
+          </tr>
+          <tr>
+            <td class="col-shake"><strong>Oracle IDs</strong></td>
+            <td>Independent proof check of the XOR combiner (<code>0x02</code>–<code>0x04</code>), including <code>φDSA</code>'s keyed calls (<code>Seed</code> K1, <code>Rho</code> S2) where both halves share one secret key, the <code>SHAKE-256</code> constant-derivation caveat under ideal <code>Keccak-f[1600]</code>, and QROM lifting.</td>
+          </tr>
+          <tr>
+            <td class="col-spn"><strong>AlgHash (φDSA-ZK)</strong></td>
+            <td>64-round (8 full + 56 partial) Poseidon/HADES sponge over <code>q = 1,342,832,641</code>, <code>t = 54</code>, dense <code>54×54</code> Cauchy MDS: finite/nonlinear subspace-trail and Gröbner-basis analysis (including Slipway <code>ePrint 2026/1579</code>, <code>2026/967</code>, and <code>2026/1792</code>).</td>
+          </tr>
+          <tr>
+            <td class="col-std"><strong>Constant time</strong></td>
+            <td>Native x86-64 builds are Valgrind <code>ctgrind</code>-clean across φCipher, AEAD/ΘCB3, <code>phi_hash</code>, <code>phishake_w</code>, <code>kem_oracle</code>, <code>kem::decaps</code>, <code>dsa::keygen</code>, and <code>dsa::sign</code>, with an ISA audit enforcing <code>0</code> hardware <code>div</code>/<code>idiv</code> across <code>phi_lattice</code> and <code>phi_cipher</code>. Open review: <code>phi_sign</code>, GPU kernels (table-free by construction only), native ARM64 NEON hardware, and browser SIMD128 <code>i8x16.swizzle</code> lowering.</td>
+          </tr>
+          <tr>
+            <td class="col-lattice"><strong>Lattice</strong></td>
+            <td>Dual, hybrid and decoding attacks beside the primal estimate; worst-case (vs. average-case) failure rate of the <code>RM(1,3)</code> decoder; independent SageMath <code>lattice-estimator</code> run for <code>φ-KEM-304</code>, <code>φDSA</code>, and <code>LH</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sources-foot">
+      Sources pinned to <code>phi-crypt-cpp</code> (<code>1de451a</code>) and <code>phi-lattice-cpp</code> (<code>8d87c6d</code>):
+      <code>SPEC.md</code> §3, §4, §7a–§7d, §9, §12; <code>docs/SECURITY.md</code>; <code>docs/EXTERNAL_AUDIT_PACKAGE.md</code>;
+      <code>include/phi_crypt/core/constants.hpp</code>, <code>proof/alg_hash.hpp</code>, <code>cipher/phi_cipher.cpp</code>,
+      <code>kdf/phi_kdf.cpp</code>, <code>pqc/kem_oracle.cpp</code>, <code>pqc/phi_pqc.cpp</code>; <code>phi-lattice-cpp/SPEC.md</code>
+      §14–§16, <code>core/params.hpp</code>, <code>dsa/dsa.hpp</code>.
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>&copy; 2026 Phi-Coherent Inc. Ontario, Canada.</span>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/demos/cryptography.html">Live Crypto Demo</a>
+      <a href="/demos/quantum-cryptography.html">Quantum Audit Demo</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="mailto:jbadwal@indinuity.com">Security Disclosure</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Theme toggle synced with site-wide localStorage['phi-theme']
+  const root = document.documentElement;
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dark = root.getAttribute('data-theme') === 'dark';
+    if (dark) {
+      root.removeAttribute('data-theme');
+      try { localStorage.setItem('phi-theme', 'light'); } catch (e) {}
+    } else {
+      root.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('phi-theme', 'dark'); } catch (e) {}
+    }
+  });
+
+  // Render crisp SVG sponge state grids
+  function renderStateGrid(containerId, rows, cols, rateCount, capColor, tagStart, tagCount, ariaLabel) {
+    const cell = 13, gap = 3, pad = 2;
+    const w = cols * (cell + gap) - gap + pad * 2;
+    const h = rows * (cell + gap) - gap + pad * 2;
+    let rects = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const x = pad + c * (cell + gap);
+        const y = pad + r * (cell + gap);
+        const isCap = idx >= rateCount;
+        const isTag = idx >= tagStart && idx < tagStart + tagCount;
+        const fill = isCap ? capColor : 'var(--cell-rate)';
+        const stroke = isTag ? 'var(--text)' : 'none';
+        const sw = isTag ? '1.3' : '0';
+        rects += '<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell +
+          '" rx="2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+      }
+    }
+    document.getElementById(containerId).innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" role="img" aria-label="' + ariaLabel + '">' +
+      rects + '</svg>';
+  }
+
+  // φHash: 13 rows × 21 cols = 273 bytes; 0..195 rate, 196..272 capacity (196..198 tag/q/domain)
+  renderStateGrid('phihashGrid', 13, 21, 196, 'var(--c-phihash)', 196, 3,
+    'φHash 13 by 21 byte sponge state: 196 rate bytes and 77 capacity bytes');
+
+  // φSHAKE-W: 16 rows × 16 cols = 256 cells (7 bits each); 0..167 rate, 168..255 capacity (168..170 tag/q/domain)
+  renderStateGrid('phishakeGrid', 16, 16, 168, 'var(--c-shake)', 168, 3,
+    'φSHAKE-W 16 by 16 cell sponge state: 168 rate cells and 88 capacity cells');
+})();
+</script>
+</body>
+</html>
