@@ -1173,7 +1173,7 @@ footer {
         Post-quantum by construction,<br>not by patch.
       </h2>
       <div class="callout reveal" style="margin-top:20px; margin-bottom:28px;">
-        <strong>Pre-production · open for external review.</strong> Novel symmetric permutations (φHash, φSHAKE-W, AlgHash) and custom lattice parameters are under external cryptanalysis review and not yet for production deployment. Every root assumption, wire bound, ablation, and open review target is mapped on the <a href="cryptography-hardness.html" style="color:var(--accent,#c8a95a); font-weight:500;">Cryptography Hardness Map &rarr;</a>
+        <strong>Pre-production · open for external review.</strong> Novel symmetric permutations (φHash, φSHAKE-W), custom Poseidon/HADES parameters (AlgHash), and custom lattice parameters are under external cryptanalysis review and not yet for production deployment. Every root assumption, wire bound, ablation, and reproducible audit check is mapped on the <a href="cryptography-hardness.html" style="color:var(--accent,#c8a95a); font-weight:500;">Cryptography Hardness Map &rarr;</a>
       </div>
       <div class="stat-grid">
         <div class="stat-card reveal reveal-delay-1">
@@ -1246,10 +1246,10 @@ footer {
       </div>
       <div class="demo-grid" style="margin-top:30px;">
         <a class="card demo-card reveal reveal-delay-1" href="cryptography-hardness.html" style="grid-column: 1 / -1;">
-          <span class="badge badge-phi" style="align-self:flex-end">5 mathematical roots · MILP · core-SVP · open review</span>
+          <span class="badge badge-phi" style="align-self:flex-end">6 mathematical roots · MILP · core-SVP · AlgHash · open review</span>
           <span class="card-label">Technical Reference · Architecture &amp; Proofs</span>
           <h3>Where the Hardness Comes From — Full Hardness Map</h3>
-          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the five mathematical roots, an 11-primitive dependency matrix, Module-LWE/SIS equations and CBD(3) noise profile for φKEM and φDSA, state diagrams and MILP trail bounds for the 21-round φHash and 28-round φSHAKE-W permutations, oracle-ID agility (0x01–0x04), what φ actually contributes (sizing, never hardness), and the open external cryptanalysis scope and reduced-round challenges.</p>
+          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the six mathematical roots, a 13-primitive dependency matrix, axis-by-axis breakdown of φ-KEM-304 and φDSA's four rejection gates, state diagrams and MILP/ablation bounds for φHash and φSHAKE-W, the 64-round AlgHash round schedule and algebraic attack-model table, oracle-ID combiner status (0x01–0x04), ΘCB3 vs. Encrypt-then-MAC, what φ actually contributes, and every check a reviewer can re-run.</p>
           <span class="demo-launch">Read the full hardness map <span aria-hidden="true">→</span></span>
         </a>
         <a class="card demo-card reveal reveal-delay-1" href="demos/cryptography.html">
