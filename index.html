@@ -1189,7 +1189,7 @@ footer {
         <div class="stat-card reveal reveal-delay-3">
           <div class="stat-num">φKEM·φDSA</div>
           <div class="stat-title">Lattice arm held to a computed estimate</div>
-          <div class="stat-body">A Module-LWE KEM (φKEM) and a Module-LWE/SIS signature (φDSA), both over the suite's own parameters — judged by a <em>computed</em> core-SVP/BKZ estimate, not test vectors. φ-KEM-304 ("304" is the lattice-sizing bar, not an end-to-end CCA claim) estimates at ≈387-bit primal / ≈368-bit dual quantum core-SVP, with per-key oracle agility (<code>0x01</code> φSHAKE-W default or XOR combiners with Keccak / SHA-512) and zero φHash dependency. φDSA's shared-field parameter set clears ML-DSA-87 on every axis under the same estimator (≈255-bit quantum SIS strong-UF, ≈256-bit MLWE). All native lattice paths are Valgrind <code>ctgrind</code>-clean with zero hardware division instructions.</div>
+          <div class="stat-body">A Module-LWE KEM (φKEM) and a Module-LWE/SIS signature (φDSA), both over the suite's own parameters — judged by a <em>computed</em> core-SVP/BKZ estimate, not test vectors. φ-KEM-304 ("304" is the lattice-sizing bar, not an end-to-end CCA claim) estimates at ≈387-bit primal / ≈368-bit dual quantum core-SVP, with per-key oracle agility (<code>0x01</code> φSHAKE-W default or XOR combiners with Keccak / SHA-512) and zero φHash dependency. φDSA's shared-field parameter set clears ML-DSA-87 on every axis under the same estimator (≈255-bit quantum SIS strong-UF, ≈256-bit MLWE). All native lattice and cipher/AEAD paths are Valgrind <code>ctgrind</code>-clean with explicit secret zeroization and zero hardware division instructions.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.2rem; letter-spacing:.04em;">Verify-in-proof</div>
@@ -1214,7 +1214,7 @@ footer {
         <div class="stat-card reveal reveal-delay-2">
           <div class="stat-num">Native</div>
           <div class="stat-title">Ecosystem-wide integration</div>
-          <div class="stat-body">φQuic (research prototype, MAC-bound throughput) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
+          <div class="stat-body">φQuic (research prototype; ~23.5 MB/s single-core EtM / ~85 MB/s single-core ΘCB3, up to ~688 MB/s multi-core) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.1rem; letter-spacing:.08em; color: var(--accent, #c8a95a);">Quantum Cryptography, Probed Live</div>

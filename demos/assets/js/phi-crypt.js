@@ -28,7 +28,7 @@
 import { createWasmRuntime, currentVersion } from './phi-wasm-runtime.js';
 import { simdSupported } from '../wasm/phi_crypt_loader.mjs';
 
-const BUILD_DATE = '2026-12-14';
+const BUILD_DATE = '2026-12-15';
 const EXPIRY_DAYS = 90;
 const ALLOWED_HOSTS = new Set([
   'phicoherent.com', 'www.phicoherent.com',

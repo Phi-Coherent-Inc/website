@@ -545,7 +545,7 @@ footer.site-footer {
 
 <main class="page">
 
-  <div class="commit-line">PHI-CRYPT-CPP 1DE451A (96FA23F BASE) &nbsp;·&nbsp; PHI-LATTICE-CPP 8D87C6D &nbsp;·&nbsp; 2026-12-14</div>
+  <div class="commit-line">PHI-CRYPT-CPP BCBE5B1 (654856D) &nbsp;·&nbsp; PHI-LATTICE-CPP 5CB5F29 (04D7761) &nbsp;·&nbsp; 2026-12-15</div>
   <h1 class="hero-title">Where the hardness in phi-crypt and phi-lattice comes from</h1>
   <p class="hero-lead">
     Six families of mathematics make this suite hard to break. Two are standard lattice
@@ -798,12 +798,12 @@ compress u to mod 1597, v to mod 29</div>
 
       <div class="spec-card">
         <h3>Decapsulation</h3>
-        <div class="code-block">w = v − sᵀ·u
+        <div class="code-block">w = v − sᵀ·u   <span class="c-dim">(cached NTT ŝ)</span>
   = Enc(m) + (eᵀr − sᵀe₂ + e₃)
 m′ = RM(1,3) decode(w)
 re-encrypt, compare in constant time,
 pick K or the rejection key</div>
-        <div class="card-foot">the oracle comes only from the key's ID byte</div>
+        <div class="card-foot">oracle from key ID byte · s &amp; ŝ explicit_bzero-wiped · ctgrind-clean</div>
       </div>
 
       <div class="callout c-lattice" style="margin:0;">
@@ -1282,8 +1282,8 @@ restart unless all four gates hold</div>
       at <code>q − 2</code>. The verifier confirms that their balancing matrices have full rank on this Cauchy
       matrix, so the trails do bypass partial rounds here. AlgHash's margin rests on estimated algebraic attack
       cost, not on a round-count gap over older bounds, and it is explicitly in scope for external algebraic
-      cryptanalysis. <code>φDSA-ZK</code> signs in <code>29.2 ms</code> median and verifies in
-      <code>4.79 ms</code>.
+      cryptanalysis. <code>φDSA-ZK</code> signs in <code>26.5 ms</code> median (<code>28.1 ms</code> mean) and verifies in
+      <code>11.2 ms</code> (including full AlgHash recomputation of <code>tr</code> over the 2,304-element public key).
     </div>
   </section>
 
@@ -1313,36 +1313,39 @@ restart unless all four gates hold</div>
             <td><code>0x01</code></td>
             <td>φSHAKE-W <span class="badge-def">default</span></td>
             <td>φSHAKE-W holds</td>
-            <td class="num">313</td>
-            <td class="num">839</td>
+            <td class="num">228</td>
+            <td class="num">728</td>
           </tr>
           <tr>
             <td><code>0x02</code></td>
             <td>φSHAKE-W ⊕ KP616 (Keccak-p[1600])</td>
             <td>either half holds</td>
-            <td class="num">373</td>
-            <td class="num">949</td>
+            <td class="num">293</td>
+            <td class="num">770</td>
           </tr>
           <tr>
             <td><code>0x03</code></td>
             <td>φSHAKE-W ⊕ S512X (SHA-512 MGF1)</td>
             <td>either half holds</td>
-            <td class="num">392</td>
-            <td class="num">936</td>
+            <td class="num">319</td>
+            <td class="num">748</td>
           </tr>
           <tr>
             <td><code>0x04</code></td>
             <td>all three (φSHAKE-W ⊕ KP616 ⊕ S512X)</td>
             <td>any one half holds</td>
-            <td class="num">469</td>
-            <td class="num">1033</td>
+            <td class="num">383</td>
+            <td class="num">832</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="diagram-cap" style="margin-top:10px;">
-      Timings measured on an AMD Ryzen 9 5900XT with AVX2 (<code>SPEC §7d</code>, audit package §2.2).
-      For comparison, φDSA on plain SHAKE-256 signs in <code>420 µs</code> mean.
+      Timings measured on an AMD Ryzen 9 5900XT with AVX2 (core-pinned <code>phi_bench_kem</code> /
+      <code>phi_bench_dsa</code>; φKEM encaps / decaps measure <code>103 / 111 µs</code> on default
+      <code>0x01</code> and <code>149 / 157 µs</code> on <code>0x04</code>, and φDSA warm verify measures
+      <code>90 µs</code> on <code>0x01</code>). For comparison, φDSA on plain SHAKE-256 signs in
+      <code>414 µs</code> mean.
     </p>
 
     <div class="callout c-warn">
@@ -1379,12 +1382,16 @@ AddRoundKey</div>
           <code>13×13</code> matrix.
         </p>
         <p>
-          <strong>Key schedule.</strong> φHash condenses the master key once, then a chain derives 14 round
-          keys per block. Knowing one round key gives all of them for that block, as in AES. No formal
-          related-key or related-subkey analysis exists; the pre-hashing, the per-block counter and the
-          distinct round constants are design intent, not analysed defences (<code>SPEC §5.5</code>).
+          <strong>Key schedule &amp; hardening.</strong> φHash condenses the master key once across a stream
+          (<code>expand_key_stream</code>), then a chain derives 14 round keys per block. Pre-expanded
+          <code>TweakeySchedule</code> instances bind their tier <code>q</code> at expansion (rejecting
+          mismatched <code>q</code> in <code>theta_aead_encrypt</code>/<code>decrypt</code> to prevent silent
+          tag truncation) and wipe all round keys via <code>explicit_bzero</code> on destruction. Knowing one
+          round key still gives all of them for that block, as in AES, and no formal related-key or
+          related-subkey analysis exists; the pre-hashing, the per-block counter and the distinct round
+          constants are design intent, not analysed defences (<code>SPEC §5.5</code>).
         </p>
-        <div class="card-foot">phi_cipher.cpp · ctgrind-clean · 0 hardware div</div>
+        <div class="card-foot">phi_cipher.cpp + phi_cipher_avx2.cpp · ctgrind-clean · 0 hardware div</div>
       </div>
 
       <div class="spec-card">
@@ -1414,17 +1421,19 @@ leaf picked by a counter, never reused</div>
     <div class="table-wrap">
       <table class="hm-table">
         <thead>
-          <tr><th>AEAD mode</th><th>How it works</th><th>Limits</th></tr>
+          <tr><th>AEAD mode</th><th>How it works</th><th>Measured speed (Ryzen 9 5900XT, CT)</th><th>Limits</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><code>aead_encrypt</code><br><span class="prim-ref">encrypt-then-MAC</span></td>
             <td>A 21-byte IV from the OS on every call. Fresh encryption and MAC subkeys per message through φHash. The tag is φHash over the AAD and ciphertext, and it is verified before any decryption or padding check</td>
-            <td>Ciphertext is padded to whole 273-byte blocks</td>
+            <td><code>23.5 MB/s</code> single-core · <code>51.4 MB/s</code> multi-core (raw positional CTR without MAC: <code>37.4 / 437 MB/s</code>)</td>
+            <td>Ciphertext is padded to whole 273-byte blocks; throughput is bounded by the serial φHash MAC</td>
           </tr>
           <tr>
             <td><code>theta_aead_encrypt</code><br><span class="prim-ref">ΘCB3, single pass</span></td>
             <td>The 13-round SPN made tweakable with a 29-byte tweak (21-byte nonce, 7-byte block index, 1-byte domain tag), run in the OCB3 pattern. The tag is one more cipher call on a checksum. No ciphertext expansion</td>
+            <td><code>85.3 MB/s</code> single-core · <code>688 MB/s</code> multi-core (<code>PhiChaCha14</code> stream core: <code>5.0 GB/s</code> 1T)</td>
             <td>No proven beyond-birthday bound. Security reduces to the tweakable SPN being a strong tweakable pseudorandom permutation, which is unanalysed: the tweak schedule is linear and no related-tweakey trail search has been run. Not nonce-misuse resistant, so the nonce is drawn internally. At most <code>2⁵⁶</code> blocks per message</td>
           </tr>
         </tbody>
@@ -1544,8 +1553,13 @@ leaf picked by a counter, never reused</div>
           </tr>
           <tr>
             <td><code>check_zero_div.cmake</code></td>
-            <td>No <code>div</code>, <code>idiv</code>, <code>udiv</code> or <code>sdiv</code> instruction in the lattice crypto objects or in φCipher's object file</td>
+            <td>No <code>div</code>, <code>idiv</code>, <code>udiv</code> or <code>sdiv</code> instruction in the lattice crypto objects or in φCipher's object files</td>
             <td><code>ctest philattice_zero_div_audit, phicipher_zero_div_audit</code></td>
+          </tr>
+          <tr>
+            <td><code>test_ctgrind*.cpp</code></td>
+            <td>Valgrind secret-taint verification across scalar &amp; AVX2 φCipher / ΘCB3 / <code>ct::mds_apply</code>, <code>PhiChaCha14</code>, <code>phi_hash</code>, <code>phishake_w</code>, <code>kem_oracle</code>, <code>PhiHash&lt;Q&gt;::hex</code>, <code>shake256_x4</code>, SWAR <code>CBD</code>, <code>RM(1,3)</code>, <code>kem::decaps</code> (cached <code>ŝ</code> &amp; implicit reject), and <code>dsa::keygen</code> / <code>sign</code></td>
+            <td><code>ctest -L ctgrind</code> (with <code>-DPHI_CRYPT_CTGRIND=ON</code>, <code>-DPHI_LATTICE_CTGRIND=ON</code>)</td>
           </tr>
           <tr>
             <td><code>phishake_w_challenge.py</code></td>

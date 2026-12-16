@@ -345,8 +345,8 @@
         XMSS/SPHINCS+ style, not an SP 800-208 parameter set; security reduces to φHash
         target-collision resistance, with no algebraic assumptions.
         <strong>Single-threaded in WASM</strong>: with SIMD128 acceleration, tier-2 keygen
-        runs ≈17 s and first sign ≈36 s (subsequent signs ≈2.5 s; native multi-core: 0.18 s /
-        0.45 s / verify 0.035 s; engines without SIMD128 fall back to the slower portable
+        runs ≈17 s and first sign ≈36 s (subsequent signs ≈2.5 s; native multi-core: 0.11 s
+        keygen / 0.25 s first sign, 0.016 s cached / verify 0.008 s; engines without SIMD128 fall back to the slower portable
         build). <strong>On state:</strong> the demo identity is ephemeral — no secret leaves
         WASM memory, so a one-time index can never be reused across reloads. Durable signers
         persist the counter <em>before</em> each signature exists (the library's
@@ -436,7 +436,7 @@
         path have been deleted and replaced by a single 21-round golden-twist wide-trail
         permutation (13×21 sponge state, 196-byte rate, 77-byte / 616-bit hidden capacity,
         shared GF(2⁸) S-box + 13×13 pentanacci Cauchy MDS), giving a 308-bit sponge ceiling
-        and ≈3.5× faster native hashing. Every release is still gated by the full statistical
+        and ≈7× faster native hashing with the single-state AVX2 permutation. Every release is still gated by the full statistical
         battery (SAC, BIC, frozen-position, frequency, runs, per-byte χ²).
       </div>
       <div class="cx-callout">
@@ -501,15 +501,15 @@
       <div class="sub">
         Wire sizes beside the corresponding FIPS 203/204/205 parameter sets, with native
         timings from the suite's own harnesses (<span id="metricsHost">—</span>).
-        The 21-round golden-twist φHash measures ≈0.037 µs/byte against SHAKE-256's 0.0036
-        (≈10× ratio, down from 38× on the retired 7-round permutation). φKEM runs on the
-        φSHAKE-W oracle (0.38 / 0.17 / 0.18 ms native; 0.54 / 0.22 / 0.22 ms with the
+        The 21-round golden-twist φHash measures ≈0.021 µs/byte on 176 B against SHAKE-256's 0.0041
+        (≈5.3× ratio, down from 38× on the retired 7-round permutation; 1.81 µs on a single 64 B block). φKEM runs on the
+        φSHAKE-W oracle (0.23 / 0.10 / 0.11 ms native; 0.38 / 0.15 / 0.16 ms with the
         three-way KP616 + S512X combiner).
       </div>
       <div class="cx-table-scroll">
         <table class="cx-audit">
           <thead>
-            <tr><th>Scheme</th><th>Public key</th><th>Ciphertext / signature</th><th>Native timings (single core)</th></tr>
+            <tr><th>Scheme</th><th>Public key</th><th>Ciphertext / signature</th><th>Native timings</th></tr>
           </thead>
           <tbody id="metricsBody"><tr><td colspan="4" style="color:var(--text-dim)">…</td></tr></tbody>
         </table>
@@ -529,9 +529,12 @@
       <h2>Related packages</h2>
       <div class="sub">
         Where these primitives run beyond this demo; all pre-production. The viability column
-        is throughput honesty: φCipher measures ~2.1 MB/s single-threaded (MAC-bound by
-        φHash), ample for pages, records, and messages, and disqualifying for line-rate
-        transport until a faster MAC exists.
+        is throughput honesty: with the constant-time AVX2+AES-NI wide-block engine and
+        <code>ThreadPool</code> chunking, φCipher Encrypt-then-MAC measures ~23.5 MB/s
+        (~188 Mbit/s) single-core and ~51.4 MB/s multi-core (still bounded by the serial
+        φHash MAC), while single-pass ΘCB3 reaches ~85.3 MB/s (~682 Mbit/s) single-core and
+        ~688 MB/s (~5.5 Gbit/s) multi-core — practical for database pages, RPC, and moderate
+        streams, though still below multi-GB/s per-core hardware AES-GCM.
       </div>
       <div class="cx-table-scroll">
         <table class="cx-audit">
@@ -539,9 +542,9 @@
             <tr><th>Package</th><th>What it is</th><th>φCrypt primitives</th><th>Viability today</th></tr>
           </thead>
           <tbody>
-            <tr><td>phi-quic</td><td>QUIC / TLS 1.3 transport</td><td>φHash + φCipher, as a native TLS cipher suite</td><td>research only — ~14 Mbit/s cipher throughput cannot serve line-rate transport; needs a faster MAC</td></tr>
-            <tr><td>phi-ossl-provider</td><td>OpenSSL 3 provider</td><td>φHash + φCipher, exposed to any OpenSSL app by algorithm name</td><td>works today for hashing and small-payload AEAD; bulk-stream use inherits the cipher's rate</td></tr>
-            <tr><td>phi-sqlvfs</td><td>Encrypted SQLite VFS</td><td>φHash (key derivation) + φCipher (page encryption)</td><td>works today — page-sized writes sit well inside the measured rate; until external review reports, a hybrid mode (φCipher under a SHAKE/HKDF-derived key) is the recommended deployment</td></tr>
+            <tr><td>phi-quic</td><td>QUIC / TLS 1.3 transport</td><td>φHash + φCipher, as a native TLS cipher suite</td><td>research prototype — ~188 Mbit/s single-core on Encrypt-then-MAC (~411 Mbit/s multi-core) and ~682 Mbit/s single-core (~5.5 Gbit/s multi-core) on experimental ΘCB3; handles RPC and moderate transport, while multi-gigabit single-core line rate awaits external review of ΘCB3 or a parallelizable MAC</td></tr>
+            <tr><td>phi-ossl-provider</td><td>OpenSSL 3 provider</td><td>φHash + φCipher, exposed to any OpenSSL app by algorithm name</td><td>works today for hashing, PQC, and payload AEAD at ~23.5–85 MB/s single-core (up to ~688 MB/s multi-core on ΘCB3); pre-production pending external review</td></tr>
+            <tr><td>phi-sqlvfs</td><td>Encrypted SQLite VFS</td><td>φHash (key derivation) + φCipher (page encryption)</td><td>works today — page-sized writes sit comfortably inside the ~23.5–85 MB/s single-core rate; until external review reports, a hybrid mode (φCipher under a SHAKE/HKDF-derived key) is the recommended deployment</td></tr>
             <tr><td>phi-net-cpp</td><td>P2P network layer — DHT, gossip, routing</td><td>φHash (DHT placement) + φSign (peer-record authentication)</td><td>works today for single-instance nodes; multi-instance peer-record signing awaits the stateful-counter contract (or φDSA) — see the Signatures tab</td></tr>
             <tr><td>phi-zk-php</td><td>Server-side verifier for the φ zero-knowledge proof stack</td><td>φDSA (billing-ticket signing) + φHash</td><td>works today — verify-side only, no throughput constraint</td></tr>
             <tr><td>phi-rpc-cpp</td><td>Transport-agnostic JSON-RPC engine</td><td>φCrypt's CSPRNG only — channel security is delegated to phi-ossl-provider / phi-quic</td><td>works today</td></tr>
@@ -567,12 +570,21 @@
         <code>/.well-known/security.txt</code>). A confirmed break of any primitive here is
         treated as protocol-breaking across the suite.
         <br><br>
-        <strong>Constant-time posture.</strong> In native builds (<code>PHI_CRYPT_CT=ON</code> by default),
+        <strong>Constant-time posture &amp; secret zeroization.</strong> In native builds (<code>PHI_CRYPT_CT=ON</code> by default),
         Valgrind <code>ctgrind</code> verifies zero secret-dependent branches or memory accesses
-        across the φCipher core, tweakable wide-blocks, <code>phi_hash</code>, <code>phi_hash_x8</code>,
-        <code>expand_key</code>, Encrypt-then-MAC AEAD, ΘCB3 AEAD, <code>ct_equal</code>,
-        <code>phishake_w</code>, <code>kem_oracle</code>, <code>kem::decaps</code>,
-        <code>dsa::keygen</code>, and <code>dsa::sign</code>, and an ISA audit enforces zero
+        across the φCipher core (including the multi-block AVX2+AES-NI positional and ΘCB3 kernels and
+        <code>ct::mds_apply</code>), tweakable wide-blocks, <code>phi_hash</code>, <code>phi_hash_x8</code>,
+        <code>expand_key</code>, Encrypt-then-MAC AEAD, ΘCB3 AEAD, 8-lane AVX2 <code>PhiChaCha14</code>,
+        <code>ct_equal</code>, table-free <code>PhiHash&lt;Q&gt;::hex()</code> / <code>tryFromHex()</code>,
+        <code>phishake_w</code>, <code>kem_oracle</code>, 4-way <code>shake256_x4</code>, SWAR
+        <code>cbd_sample_poly</code>, <code>rm1_encode</code>/<code>rm1_decode</code>, full
+        <code>kem::encaps_derand</code> &amp; <code>kem::decaps</code> (cached-NTT <code>s_hat</code> and
+        implicit rejection), <code>kem::deserialize_sk</code>, <code>dsa::keygen</code>,
+        <code>dsa::deserialize_sk</code>, and <code>dsa::sign</code>. Secret key schedules
+        (<code>TweakeySchedule</code>, which also binds its tier <code>q</code> at expansion to prevent
+        silent tag truncation), parallel chunk buffers, <code>kem::SecretKey</code> (both <code>s</code> and
+        cached <code>s_hat</code>), and transient FO/signing buffers are wiped via
+        <code>explicit_bzero</code> on all exit paths, and an ISA audit enforces zero
         hardware <code>div</code>/<code>idiv</code> instructions across <code>phi_lattice</code>
         and <code>phi_cipher</code> object files on every build. Not yet <code>ctgrind</code>-verified:
         <code>phi_sign</code>, GPU kernels (table-free by construction only), native ARM64 NEON
@@ -594,10 +606,10 @@
   <div class="cx-footer-note" id="footerNote"></div>
 </main>
 
-<script src="assets/demo-header.js?v=20261214"></script>
+<script src="assets/demo-header.js?v=20261215"></script>
 <script type="module">
 import { ready, moduleKind, toHex, randomBytes, PhiHash, PhiCipher, PhiKdf, PhiSign, PhiKem, PhiDsa, licenseInfo }
-  from './assets/js/phi-crypt.js?v=20261214';
+  from './assets/js/phi-crypt.js?v=20261215';
 
 const $ = (id) => document.getElementById(id);
 const enc = (s) => new TextEncoder().encode(s);
@@ -614,13 +626,13 @@ const hexBlock = (label, u8, extra) =>
     metrics: {
       host: 'AMD Ryzen 9 5900XT, native Release -O3',
       rows: [
-        ['φKEM-304', '2,381 B', 'ct 2,432 B', 'keygen 0.38 ms · encaps 0.17 ms · decaps 0.18 ms (φSHAKE-W 0x01)'],
+        ['φKEM-304', '2,381 B', 'ct 2,432 B', 'keygen 0.23 ms · encaps 0.10 ms · decaps 0.11 ms (φSHAKE-W 0x01)'],
         ['ML-KEM-1024 (FIPS 203)', '1,568 B', 'ct 1,568 B', 'published parameter set, for size comparison'],
-        ['φDSA', '4,641 B', 'sig 6,222 B', 'keygen 0.63 ms · sign 1.04 ms · verify 0.11 ms (φSHAKE-W 0x01)'],
+        ['φDSA', '4,641 B', 'sig 6,222 B', 'keygen 0.57 ms · sign 0.73 ms · verify 0.09 ms (φSHAKE-W 0x01)'],
         ['ML-DSA-87 (FIPS 204)', '2,592 B', 'sig 4,627 B', 'published parameter set, for size comparison'],
-        ['φSign (tier 0/1/2)', '29/47/76 B', 'sig 15,131 / 39,173 / 101,558 B', 'tier 2: keygen 0.18 s · sign 0.45 s · verify 0.035 s'],
+        ['φSign (tier 0/1/2)', '29/47/76 B', 'sig 15,131 / 39,173 / 101,558 B', 'tier 2 (multi-core): keygen 0.11 s · sign 0.25 s (0.016 s cached) · verify 0.008 s'],
         ['SLH-DSA-256s (FIPS 205)', '64 B', 'sig 29,792 B', 'published parameter set, for size comparison'],
-        ['φCipher AEAD', 'key 29–76 B', '+MAC tag', 'throughput ≈2.1 MB/s (MAC-bound by φHash; ~100× under AES-GCM/ChaCha20-Poly1305)'],
+        ['φCipher AEAD', 'key 29–76 B', '+MAC tag', '23.5 MB/s 1T / 51.4 MB/s MT (EtM + φHash) · 85.3 MB/s 1T / 688 MB/s MT (ΘCB3)'],
       ],
     },
   };
@@ -646,7 +658,7 @@ const hexBlock = (label, u8, extra) =>
   (async () => {
     let host = FALLBACK.metrics.host, rows = FALLBACK.metrics.rows;
     try {
-      const res = await fetch('assets/data/crypto-metrics.json?v=20261214b');
+      const res = await fetch('assets/data/crypto-metrics.json?v=20261215');
       if (res.ok) {
         const m = await res.json();
         host = m.host;
@@ -686,13 +698,18 @@ const hexBlock = (label, u8, extra) =>
            'published parameter set, for size comparison'],
           ['φSign (tier 0/1/2)', '29/47/76 B',
            'sig ' + fmt(s.phisign.sig_t0) + ' / ' + fmt(s.phisign.sig_t1) + ' / ' + fmt(s.phisign.sig_t2) + ' B',
-           'tier 2: keygen ' + (e2e[2].keygen / 1000).toFixed(2) + ' s · sign ' + (e2e[2].sign / 1000).toFixed(2) +
-           ' s · verify ' + (e2e[2].verify / 1000).toFixed(3) + ' s'],
+           'tier 2 (multi-core): keygen ' + (e2e[2].keygen / 1000).toFixed(2) + ' s · sign ' + (e2e[2].sign / 1000).toFixed(2) +
+           ' s' + (e2e[2].sign_cached ? ' (' + (e2e[2].sign_cached / 1000).toFixed(3) + ' s cached)' : '') +
+           ' · verify ' + (e2e[2].verify / 1000).toFixed(3) + ' s'],
           ['SLH-DSA-256s (FIPS 205)', fmt(s.slhdsa_sha2_256s.pk) + ' B', 'sig ' + fmt(s.slhdsa_sha2_256s.sig) + ' B',
            'published parameter set, for size comparison'],
           ['φCipher AEAD', 'key 29–76 B', '+MAC tag',
-           (m.cipher_aead_mb_s ? m.cipher_aead_mb_s.toFixed(1) : '2.1') +
-           ' MB/s throughput (MAC-bound by φHash; ~100× under AES-GCM/ChaCha20-Poly1305)'],
+           (m.cipher_aead_mb_s ? m.cipher_aead_mb_s.toFixed(1) : '23.5') + ' MB/s 1T' +
+           (m.cipher_aead_mt_mb_s ? ' / ' + m.cipher_aead_mt_mb_s.toFixed(1) + ' MB/s MT' : '') +
+           ' (EtM + φHash)' +
+           (m.cipher_theta_aead_mb_s ? ' · ' + m.cipher_theta_aead_mb_s.toFixed(1) + ' MB/s 1T' +
+            (m.cipher_theta_aead_mt_mb_s ? ' / ' + Math.round(m.cipher_theta_aead_mt_mb_s) + ' MB/s MT' : '') +
+            ' (ΘCB3)' : '')],
         ];
       }
     } catch (e) { /* inline fallback stands */ }
@@ -758,9 +775,9 @@ const hexBlock = (label, u8, extra) =>
     const zkStatus = $('zkStatus');
     try {
       const [modReady, k10Res, k9Res] = await Promise.all([
-        import('./assets/wasm/phi_verifier.js?v=20261214').then((m) => m.default()),
-        fetch('assets/data/zk/phidsa_verify.k10.bin?v=20261214'),
-        fetch('assets/data/zk/phiauth_chain.k9.bin?v=20261214'),
+        import('./assets/wasm/phi_verifier.js?v=20261215').then((m) => m.default()),
+        fetch('assets/data/zk/phidsa_verify.k10.bin?v=20261215'),
+        fetch('assets/data/zk/phiauth_chain.k9.bin?v=20261215'),
       ]);
       if (!k10Res.ok || !k9Res.ok) throw new Error('proof assets not found');
       zk.api = modReady;
