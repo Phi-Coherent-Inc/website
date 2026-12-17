@@ -1018,9 +1018,9 @@ footer.site-footer {
             <td><strong>FIPS 203</strong><br><span class="prim-ref">ML-KEM-512 / 768 / 1024</span></td>
             <td><strong>φ-KEM-304</strong><br><span class="prim-ref"><code>PHI_KEM_Q2</code> · <code>phi::pqc</code></span></td>
             <td>Module-LWE + <code>FO^⊥</code></td>
-            <td>Stateless KEM (IND-CCA2, <code>K = 76 B</code>)</td>
-            <td>NIST 1024: <code>1,568 / 1,568 B</code> (<code>K=32 B</code>)<br>φ-KEM-304: <code>5,383 / 2,655 B</code> (<code>K=76 B</code>)</td>
-            <td><code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code> (<code>p=F(13)=233, k=L(4)=7, cols=F(3)=2, N=1,631</code>, <strong>inert <code>q=7,457</code></strong>) + native <code>76 B</code> (<code>608</code> cl / <code>304</code> Grover) session key <code>K</code> + <code>56</code> stride-28 interleaved <code>E₈</code> Gosset blocks (<code>56×11b = 616 ≥ 608b</code>, zero intra-block trinomial covariance) + <code>(1597, 89)</code> 40-bit Barrett quantizers: zero subfields/ideals, closes the 32-byte session-key Grover gap, higher core-SVP (<code>396.8 / 360.1</code> primal, <code>379.6 / 344.5</code> dual, <code>354.4 / 321.6</code> Ducas <code>d4f</code>) and tighter DFR (<code>≤ 2⁻¹⁸³·⁵</code>), at <code>1.69×</code> ciphertext / <code>3.43×</code> pk size and Karatsuba <code>int64</code> engine</td>
+            <td>Stateless KEM (IND-CCA2, <code>39 B m → 76 B K</code>)</td>
+            <td>NIST 1024: <code>1,568 / 1,568 B</code> (<code>K=32 B</code>)<br>φ-KEM-304: <code>2,730 / 2,451 B</code> (<code>K=76 B</code>)</td>
+            <td><code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code> (<code>p=F(13)=233, k=L(4)=7, cols=1, N=1,631</code>, <strong>inert <code>q=7,457</code></strong>) + <code>L(7)=29</code> stride-29 interleaved <code>E₈</code> Gosset blocks (<code>29×11b = 319 ≥ 312b</code> = <code>39 B m</code> [<code>312</code> cl / <code>156</code> Grover] stretched via <code>FO^⊥</code> KDF to <code>76 B K</code>, zero intra-block trinomial covariance) + <code>(1597, 89)</code> 40-bit Barrett quantizers: zero subfields/ideals, beats ML-KEM-1024 on key search (<code>312/156</code>b vs. <code>256/128</code>b), higher core-SVP (<code>396.8 / 360.1</code> primal, <code>379.6 / 344.5</code> dual, <code>354.4 / 321.6</code> Ducas <code>d4f</code>) and tighter DFR (<code>≤ 2⁻¹⁸⁴·⁴</code>), at <code>1.56×</code> ciphertext / <code>1.74×</code> pk size and Karatsuba <code>int64</code> engine</td>
           </tr>
           <tr>
             <td><strong>FIPS 204</strong><br><span class="prim-ref">ML-DSA-44 / 65 / 87</span></td>
@@ -1137,14 +1137,14 @@ footer.site-footer {
               <tr>
                 <td>Target security category</td>
                 <td>NIST Cat 1 / Cat 3 / Cat 5 (<code>128 / 192 / 256</code>-bit AES equivalence)</td>
-                <td>Single tier sized above the <code>q=2</code> <code>304</code>-bit quantum core-SVP &amp; <code>304</code>-bit session-key Grover bar (see <a href="#kem">per-axis profile</a>)</td>
-                <td>Over-provisions offline lattice work and upgrades shared secret <code>K</code> to <code>76 B</code> (<code>608</code> classical / <code>304</code> Grover bits); CCA failure-finding caps near <code>183.5</code> bits and sponge RO at <code>308</code> bits</td>
+                <td>Single tier sized above the <code>q=2</code> <code>304</code>-bit quantum core-SVP lattice bar (see <a href="#kem">per-axis profile</a>)</td>
+                <td>Over-provisions offline lattice work; encapsulates <code>39 B m</code> (<code>312</code> classical / <code>156</code> Grover bits — beating ML-KEM-1024's <code>256 / 128</code>b) expanded via <code>FO^⊥</code> KDF to <code>76 B K</code> while halving <code>pk</code> to <code>2,730 B</code>; CCA failure-finding caps near <code>184.4</code> bits and sponge RO at <code>308</code> bits</td>
               </tr>
               <tr>
                 <td>Ring &amp; module dimension</td>
                 <td><code>R_q = Z₃₃₂₉[x]/(x²⁵⁶ + 1)</code>; <code>k ∈ {2, 3, 4}</code> ⇒ <code>N ∈ {512, 768, 1,024}</code> (<code>2^k</code> cyclotomic tower)</td>
-                <td><code>R_q = Z₇₄₅₇[x]/(x²³³ − x − 1)</code>; Fibonacci prime <code>p = F(13) = 233</code>, Lucas rank <code>k = L(4) = 7</code>, <code>cols = F(3) = 2</code> ⇒ <code>N = 1,631</code> per column (<code>B ∈ R_q^{7×2}</code>)</td>
-                <td><code>Gal = S₂₃₃</code>: zero proper subfields and zero nontrivial ring automorphisms; <code>56</code> stride-28 <code>E₈</code> Gosset blocks pack <code>608</code> bits into <code>448 ≤ 466</code> coords across <code>(v, v₁)</code></td>
+                <td><code>R_q = Z₇₄₅₇[x]/(x²³³ − x − 1)</code>; Fibonacci prime <code>p = F(13) = 233</code>, Lucas rank <code>k = L(4) = 7</code>, <code>cols = 1</code> ⇒ <code>N = 1,631</code> (<code>b ∈ R_q^7</code>)</td>
+                <td><code>Gal = S₂₃₃</code>: zero proper subfields and zero nontrivial ring automorphisms; <code>L(7) = 29</code> stride-29 <code>E₈</code> Gosset blocks pack <code>312</code> bits into <code>232 ≤ 233</code> coords of single poly <code>v</code> (<code>99.6%</code> utilization)</td>
               </tr>
               <tr>
                 <td>Modulus <code>q</code> &amp; polynomial engine</td>
@@ -1156,25 +1156,25 @@ footer.site-footer {
                 <td>Noise distribution</td>
                 <td><code>CBD(η₁, η₂)</code>: <code>(3, 2)</code> for 512; <code>(2, 2)</code> for 768 &amp; 1024</td>
                 <td>Symmetric <code>CBD(η = 2)</code> (<code>σ = 1.0</code>, support <code>−2..+2</code>) for all secret &amp; error vectors</td>
-                <td>Constant-time 2-bit popcount difference (117 B per poly); paired with <code>k = 7</code> and stride-28 <code>E₈</code> Gosset reconciliation</td>
+                <td>Constant-time 2-bit popcount difference (117 B per poly); paired with <code>k = 7</code> and stride-29 <code>E₈</code> Gosset reconciliation</td>
               </tr>
               <tr>
                 <td>Message reconciliation</td>
                 <td>Uncoded 1 bit per coefficient (<code>0</code> vs. <code>⌊q/2⌋</code>) across 256 coefficients</td>
-                <td>Load-bearing two-stage <strong><code>E₈</code> Gosset Lattice with stride-28 trinomial interleaving</strong> (<code>coord = blk + 28·lane</code>: 8 coefficients ↔ <code>L(5) = 11</code> bits, <code>56</code> blocks = <code>616 ≥ 608</code> bits across <code>(v, v₁)</code>) via WHT + Wagner parity</td>
-                <td>Stride-28 spacing (<code>28 ≤ |b−a| ≤ 196 ⊂ [2, 231]</code>) guarantees 100% disjoint trinomial convolution supports (exact zero intra-block covariance, eliminating <code>+0.343</code> lag-1 correlation); uncoded <code>4</code>-ASK fails FO (<code>δ = 2⁻⁴³·⁰</code>), whereas <code>E₈</code> Gosset lowers compressed DFR by <code>&gt; 140</code> bits</td>
+                <td>Load-bearing two-stage <strong><code>E₈</code> Gosset Lattice with stride-29 trinomial interleaving</strong> (<code>coord = blk + 29·lane</code>: 8 coefficients ↔ <code>L(5) = 11</code> bits, <code>L(7) = 29</code> blocks = <code>319 ≥ 312</code> bits in single poly <code>v</code>) via WHT + Wagner parity</td>
+                <td>Stride-29 spacing (<code>29 ≤ |b−a| ≤ 203 ⊂ [2, 231]</code>) guarantees 100% disjoint trinomial convolution supports (exact zero intra-block covariance, eliminating <code>+0.343</code> lag-1 correlation); uncoded <code>4</code>-ASK fails FO (<code>δ = 2⁻⁴⁴·⁰</code>), whereas <code>E₈</code> Gosset lowers compressed DFR by <code>&gt; 140</code> bits</td>
               </tr>
               <tr>
                 <td>Ciphertext quantization</td>
                 <td>Power-of-two rounding <code>(d_u, d_v)</code>: <code>(10, 4)</code> for 512/768; <code>(11, 5)</code> for 1024</td>
                 <td>Fibonacci moduli <code>q_u = F(17) = 1,597</code> (11 bits), <code>q_v = F(11) = 89</code> (7 bits); 40-bit Barrett proven exact</td>
-                <td><code>0</code> hardware divisions; <code>static_assert(verify_barrett_quantizers())</code> checks all <code>7457 / 1597 / 89</code> residues at compile time</td>
+                <td><code>0</code> hardware divisions; <code>static_assert(verify_barrett_40_quantizers())</code> checks all <code>7457 / 1597 / 89</code> residues at compile time</td>
               </tr>
               <tr>
                 <td>Decryption failure rate <code>δ</code></td>
                 <td><code>2⁻¹³⁸·⁸</code> (512) · <code>2⁻¹⁶⁴·⁸</code> (768) · <code>2⁻¹⁷⁴·⁸</code> (1024)</td>
-                <td><strong><code>≤ 2⁻¹⁸³·⁵</code></strong> compressed (56-block stride-28 <code>E₈</code>, <code>2p</code>-term fold) · <code>2⁻³⁷⁴·⁴</code> uncompressed</td>
-                <td><code>~8.7</code> bits tighter than ML-KEM-1024 and <code>&gt; 55</code> bits below the <code>2⁻¹²⁸</code> FO gate; verified empirically under boosted noise (<code>η ∈ {14, 18}</code>)</td>
+                <td><strong><code>≤ 2⁻¹⁸⁴·⁴</code></strong> compressed (29-block stride-29 <code>E₈</code>, <code>2p</code>-term fold) · <code>2⁻³⁷⁵·³</code> uncompressed</td>
+                <td><code>~9.6</code> bits tighter than ML-KEM-1024 and <code>&gt; 56</code> bits below the <code>2⁻¹²⁸</code> FO gate; verified empirically under boosted noise (<code>η ∈ {14, 18}</code>)</td>
               </tr>
               <tr>
                 <td>Core-SVP &amp; hybrid models</td>
@@ -1185,8 +1185,8 @@ footer.site-footer {
               <tr>
                 <td>Wire sizes (<code>pk / sk / ct / K</code>)</td>
                 <td>512: <code>800 / 1,632 / 768 / 32 B</code><br>768: <code>1,184 / 2,400 / 1,088 / 32 B</code><br>1024: <code>1,568 / 3,168 / 1,568 / 32 B</code></td>
-                <td>Lattice: <code>5,382 / 10,840 / 2,655 / 76 B</code><br><code>phi::pqc</code> (+1 B ID): <code>5,383 / 10,841 / 2,655 / 76 B</code></td>
-                <td><code>ct</code> is <code>1.69×</code> ML-KEM-1024 (<code>+1,087 B</code>); <code>pk</code> is <code>3.43×</code> (2-column 13-bit packed mod <code>7,457</code>); shared secret <code>K</code> and keygen seed are both <code>76 B</code> (<code>L(9)</code>)</td>
+                <td>Lattice: <code>2,729 / 5,534 / 2,451 / 76 B</code> (<code>m = 39 B</code>)<br><code>phi::pqc</code> (+1 B ID): <code>2,730 / 5,535 / 2,451 / 76 B</code></td>
+                <td><code>ct</code> is <code>1.56×</code> ML-KEM-1024 (<code>+883 B</code>); <code>pk</code> is <code>1.74×</code> (single-column 13-bit packed mod <code>7,457</code>); <code>39 B</code> <code>m</code> expands to <code>76 B</code> (<code>L(9)</code>) <code>K</code></td>
               </tr>
               <tr>
                 <td>Random oracle &amp; agility</td>
@@ -1484,9 +1484,11 @@ footer.site-footer {
       The ring is the Galois-maximal Fibonacci prime trinomial <code>Z₇₄₅₇[x] / (x²³³ − x − 1)</code>
       (<code>p = F(13) = 233</code>, <code>Gal = S₂₃₃</code>, zero proper subfields), where <code>q = 7,457</code>
       is <strong>proven inert</strong> (Rabin Frobenius witness) so <code>R_q ≅ F_{7457^{233}}</code> is a single
-      finite field with zero proper ideals. Module rank <code>k = L(4) = 7</code> across
-      <code>cols = F(3) = 2</code> LWE columns gives <code>7 × 233 = 1,631</code> secret coefficients per column
-      and carries a native <strong><code>76</code>-byte (<code>L(9) = 608</code>-bit)</strong> message and session key
+      finite field with zero proper ideals. Vectors hold <code>k = L(4) = 7</code> polynomials in a single LWE column
+      (<code>N = 7 × 233 = 1,631</code> secret coefficients), encapsulating a <strong><code>39</code>-byte
+      (<code>312</code>-bit = <code>⌊L(7)·L(5)/8⌋</code>)</strong> message <code>m</code> across <code>L(7) = 29</code>
+      stride-29 <code>E₈</code> Gosset blocks and stretching via the <code>FO^⊥</code> KDF to a native
+      <strong><code>76</code>-byte (<code>L(9)</code>)</strong> shared secret <code>K</code>
       (<code>params.hpp PHI_KEM_Q2{233, 7, 7457, 2, 3, "phi-KEM-304"}</code>).
     </p>
 
@@ -1494,33 +1496,33 @@ footer.site-footer {
       <div class="spec-card">
         <h3>Key generation</h3>
         <div class="code-block">A ← expand_13bit(ρ)  <span class="c-dim">7×7 uniform polys &lt; 7457</span>
-<span class="c-sec">S, E ← CBD(η = 2)</span>    <span class="c-dim">7×2 secret &amp; error (−2..+2)</span>
-<span class="c-pub">B = A·S + E</span>          pk = ID ‖ (ρ, B)</div>
-        <div class="card-foot">woven_kem.cpp, kem_fo.cpp · 5,383 B pk wire (5,382 B lattice)</div>
+<span class="c-sec">s, e ← CBD(η = 2)</span>    <span class="c-dim">small, secret (−2..+2)</span>
+<span class="c-pub">b = A·s + e</span>          pk = ID ‖ (ρ, b)</div>
+        <div class="card-foot">woven_kem.cpp, kem_fo.cpp · 2,730 B pk wire (2,729 B lattice)</div>
       </div>
 
       <div class="spec-card">
         <h3>Encapsulation</h3>
-        <div class="code-block"><span class="c-sec">r, e₂, e₃ ← CBD(2)</span>   coins = G(m₇₆, H(pk))
+        <div class="code-block"><span class="c-sec">r, e₂, e₃ ← CBD(2)</span>   coins = G(m₃₉, H(pk))
 <span class="c-pub">u = Aᵀ·r + e₂</span>
-<span class="c-pub">(v, v₁) = Bᵀ·r + e₃ + Encode_E8_Stride28(m₇₆)</span>
-compress u to mod 1597, (v, v₁) to mod 89</div>
-        <div class="card-foot">G, H and the KDF are the key's oracle, role Fo · 2,655 B ct · 76 B K</div>
+<span class="c-pub">v = bᵀ·r + e₃ + Encode_E8_Stride29(m₃₉)</span>
+compress u to mod 1597, v to mod 89</div>
+        <div class="card-foot">G, H and KDF are the key's oracle, role Fo · 2,451 B ct · 76 B K</div>
       </div>
 
       <div class="spec-card">
         <h3>Decapsulation</h3>
-        <div class="code-block">w = (v, v₁) − Sᵀ·u  <span class="c-dim">(Karatsuba int64 + trinom fold)</span>
-  = Encode_E8_Stride28(m₇₆) + (Eᵀr − Sᵀe₂ + e₃)
-m′ = 56× E₈ Gosset decode(w) <span class="c-dim">(stride-28, WHT + Wagner)</span>
+        <div class="code-block">w = v − sᵀ·u   <span class="c-dim">(Karatsuba int64 + trinom fold)</span>
+  = Encode_E8_Stride29(m₃₉) + (eᵀr − sᵀe₂ + e₃)
+m′ = 29× E₈ Gosset decode(w) <span class="c-dim">(stride-29, WHT + Wagner)</span>
 re-encrypt, compare in constant time,
 pick 76 B K or the 76 B rejection key</div>
-        <div class="card-foot">oracle from key ID byte · S explicit_bzero-wiped · ctgrind + dudect clean</div>
+        <div class="card-foot">oracle from key ID byte · s explicit_bzero-wiped · ctgrind + dudect clean</div>
       </div>
 
       <div class="callout c-lattice" style="margin:0;">
-        <strong>Where the hardness is.</strong> An attacker sees <code>A</code> and <code>B = A·S + E ∈ R_q^{7×2}</code>
-        over <code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code>. Recovering a column of <code>S</code>, or telling <code>B</code> from
+        <strong>Where the hardness is.</strong> An attacker sees <code>A</code> and <code>b = A·s + e ∈ R_q^7</code>
+        over <code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code>. Recovering <code>s</code>, or telling <code>b</code> from
         random, is prime-trinomial Module-LWE. The primal attack needs BKZ block size <code>β = 1359</code>
         (<code>m = 1343</code>): <strong>396.8 bits classical, 360.1 bits quantum</strong> under core-SVP
         (<strong>354.4 / 321.6</strong> after Ducas asymptotic dimensions-for-free <code>d4f</code>;
@@ -1547,8 +1549,8 @@ pick 76 B K or the 76 B rejection key</div>
           </tr>
           <tr>
             <td><strong>Decryption failure rate δ</strong></td>
-            <td><code>≤ 2⁻¹⁸³·⁵ compressed (56 stride-28 E₈ blocks)</code><br><code>2⁻³⁷⁴·⁴ uncompressed</code></td>
-            <td>Failure-finding in the classical random-oracle model scales as <code>(q_G + q_H + q_D)·δ</code>, so this axis caps near 183.5 bits. ML-KEM-1024 has <code>δ ≈ 2⁻¹⁷⁴·⁸</code></td>
+            <td><code>≤ 2⁻¹⁸⁴·⁴ compressed (29 stride-29 E₈ blocks)</code><br><code>2⁻³⁷⁵·³ uncompressed</code></td>
+            <td>Failure-finding in the classical random-oracle model scales as <code>(q_G + q_H + q_D)·δ</code>, so this axis caps near 184.4 bits. ML-KEM-1024 has <code>δ ≈ 2⁻¹⁷⁴·⁸</code></td>
           </tr>
           <tr>
             <td><strong>Random-oracle capacity</strong></td>
@@ -1556,29 +1558,31 @@ pick 76 B K or the 76 B rejection key</div>
             <td>Generic attacks on the oracle itself (φSHAKE-W, KP616, and φHash-XOF all have 616-bit capacity)</td>
           </tr>
           <tr>
-            <td><strong>Shared secret K</strong></td>
-            <td><code>76 bytes (L(9))</code><br><code>608 classical / 304 Grover</code></td>
-            <td>Guessing the session key (upgraded from 32 B / 128 Grover to match <code>φHash q=2</code> across <code>φKEM</code>, <code>Hybrid-KEM</code>, and <code>φAKE</code>)</td>
+            <td><strong>Encapsulated message <code>m</code> → Shared secret <code>K</code></strong></td>
+            <td><code>m = 39 B (312 cl / 156 Grover)</code><br><code>K = 76 B (L(9) via FO^⊥ KDF)</code></td>
+            <td>Direct message / session-key search is bounded by <code>m</code> at <code>312</code> classical / <code>156</code> Grover bits (beating ML-KEM-1024's <code>256 / 128</code>b and keeping <code>pk</code> at <code>2,730 B</code>), while <code>K = 76 B</code> aligns natively with <code>φHash q=2</code>, <code>Hybrid-KEM</code>, <code>PKE DEM</code>, and <code>φAKE</code></td>
           </tr>
           <tr>
-            <td><strong>Keygen seed &amp; message m</strong></td>
+            <td><strong>Keygen seed</strong></td>
             <td><code>76 bytes (L(9))</code><br><code>608 classical / 304 Grover</code></td>
-            <td>Guessing the keygen seed or the encapsulated message preimage</td>
+            <td>Guessing the seed a key was derived from</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout c-warn">
-      <strong>304 is the lattice and session-key Grover bar, not an end-to-end CCA claim.</strong> The name
-      <code>φ-KEM-304</code> records the suite's tier <code>q = 2</code> sizing bar: a 304-bit quantum core-SVP
-      floor (<code>N = 1,631</code>) paired with a native <strong>76-byte (<code>608</code> classical /
-      <code>304</code> Grover)</strong> shared secret <code>K</code> and message <code>m</code>. Upgrading
-      <code>K</code> from 32 B to 76 B eliminated the former 128-bit Grover session-key bottleneck, leaving two
-      non-lattice bounds that are stated plainly on their own: the classical ROM <code>FO^⊥</code> failure-finding
-      term (<code>~183.5</code> bits from <code>δ ≤ 2⁻¹⁸³·⁵</code>; the square-root <code>O(q_G·√δ)</code> factor
-      in generic quantum-random-oracle reductions is proof looseness, not a known attack) and generic sponge RO
-      capacity (<code>308</code> bits, or <code>256</code> bits when <code>S512X</code> is the sole ideal half).
+      <strong>304 is the lattice-sizing bar, not an end-to-end CCA claim.</strong> The name
+      <code>φ-KEM-304</code> records the suite's tier <code>q = 2</code> lattice-sizing bar: a 304-bit quantum core-SVP
+      floor (<code>N = 1,631</code>). To keep public keys compact in a single LWE column (<code>2,730 B</code> vs.
+      <code>5,383 B</code> for two columns), <code>φ-KEM-304</code> packs the maximum <code>L(7) = 29</code> stride-29
+      <code>E₈</code> Gosset blocks into one polynomial (<code>m = 39 B = 312</code> classical / <code>156</code> Grover
+      bits — exceeding ML-KEM-1024's <code>256 / 128</code> bits) and expands <code>K</code> via the <code>FO^⊥</code> KDF
+      to <code>76 B</code> (<code>L(9)</code>). Every non-lattice axis is stated plainly on its own: encapsulated-message
+      search (<code>312</code> cl / <code>156</code> Grover), classical ROM failure-finding (<code>~184.4</code> bits from
+      <code>δ ≤ 2⁻¹⁸⁴·⁴</code>; the square-root <code>O(q_G·√δ)</code> factor in generic QROM reductions is proof looseness,
+      not a known attack), and generic sponge RO capacity (<code>308</code> bits, or <code>256</code> bits when
+      <code>S512X</code> is the sole ideal half).
     </div>
 
     <div class="split-2">
@@ -1634,13 +1638,13 @@ pick 76 B K or the 76 B rejection key</div>
             <tr><th>Parameter</th><th>Value</th><th>Role</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>p · k · cols</code></td><td><code>233 · 7 · 2</code> (<code>N = 1,631</code>/col)</td><td>Fibonacci prime degree × Lucas module rank × <code>F(3)=2</code> LWE columns</td></tr>
+            <tr><td><code>p · k</code></td><td><code>233 · 7 = 1,631</code> (<code>cols = 1</code>)</td><td>Fibonacci prime degree × Lucas module rank; single LWE column</td></tr>
             <tr><td><code>q</code></td><td><code>7,457</code> (inert)</td><td><code>x²³³ − x − 1</code> is irreducible mod <code>7,457</code> (<code>R_q ≅ F_{7457^{233}}</code>, zero proper ideals)</td></tr>
             <tr><td><code>η</code></td><td><code>2</code></td><td><code>CBD(2)</code> noise width (<code>σ = 1.0</code>)</td></tr>
-            <tr><td>ct moduli</td><td><code>1597, 89</code></td><td><code>u</code> packed at 11 bits (<code>F(17)</code>) and <code>(v, v₁)</code> at 7 bits (<code>F(11)</code>) per coefficient</td></tr>
-            <tr><td><code>E₈</code> Gosset</td><td><code>56 stride-28 blocks (8 → 11b)</code></td><td>Load-bearing correctness &amp; decorrelation. Uncoded 2b/coord <code>4</code>-ASK fails at <code>δ = 2⁻⁴³·⁰</code>; stride-28 <code>E₈</code> guarantees zero intra-block trinomial covariance and achieves <code>δ ≤ 2⁻¹⁸³·⁵</code> across <code>448 ≤ 466</code> coords</td></tr>
+            <tr><td>ct moduli</td><td><code>1597, 89</code></td><td><code>u</code> packed at 11 bits (<code>F(17)</code>) and <code>v</code> at 7 bits (<code>F(11)</code>) per coefficient</td></tr>
+            <tr><td><code>E₈</code> Gosset</td><td><code>29 stride-29 blocks (8 → 11b)</code></td><td>Load-bearing correctness &amp; decorrelation. Uncoded 2b/coord <code>4</code>-ASK fails at <code>δ = 2⁻⁴⁴·⁰</code>; <code>L(7) = 29</code> stride-29 <code>E₈</code> blocks guarantee zero intra-block trinomial covariance and achieve <code>δ ≤ 2⁻¹⁸⁴·⁴</code> across <code>232 ≤ 233</code> coords (<code>39 B m</code> → <code>76 B K</code>)</td></tr>
             <tr><td>FO transform</td><td>implicit rejection</td><td>Lifts CPA hardness to CCA; needs the key's oracle to act as a random oracle</td></tr>
-            <tr><td>Wire</td><td><code>pk 5382 · sk 10840 · ct 2655 · K 76</code></td><td>Through <code>phi::pqc</code>, <code>pk</code> and <code>sk</code> gain a leading oracle ID byte (<code>5383, 10841</code>); an unknown ID is refused before any work. <code>ct</code> is <code>1.69×</code> ML-KEM-1024's while delivering a <code>76 B</code> session key</td></tr>
+            <tr><td>Wire</td><td><code>pk 2729 · sk 5534 · ct 2451 · K 76</code></td><td>Through <code>phi::pqc</code>, <code>pk</code> and <code>sk</code> gain a leading oracle ID byte (<code>2730, 5535</code>); an unknown ID is refused before any work. <code>ct</code> is <code>1.56×</code> ML-KEM-1024's while delivering a <code>76 B</code> KDF key (<code>39 B m</code>)</td></tr>
             <tr><td>Division</td><td><code>0 div / idiv</code></td><td>No hardware division instruction in any lattice crypto object file, enforced on every test run. The 40-bit Barrett quantizers for <code>7457</code>, <code>1597</code> and <code>89</code> are proven exact for every residue at compile time</td></tr>
           </tbody>
         </table>
@@ -2129,42 +2133,42 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
             <td><code>0x01</code></td>
             <td>φSHAKE-W <span class="badge-def">default</span></td>
             <td>φSHAKE-W holds</td>
-            <td class="num">1,083</td>
+            <td class="num">901</td>
             <td class="num">2,195</td>
           </tr>
           <tr>
             <td><code>0x02</code></td>
             <td>φSHAKE-W ⊕ KP616 (Keccak-p[1600])</td>
             <td>either half holds</td>
-            <td class="num">1,363</td>
+            <td class="num">1,034</td>
             <td class="num">2,195</td>
           </tr>
           <tr>
             <td><code>0x03</code></td>
             <td>φSHAKE-W ⊕ S512X (SHA-512 MGF1)</td>
             <td>either half holds</td>
-            <td class="num">1,431</td>
+            <td class="num">1,169</td>
             <td class="num">2,170</td>
           </tr>
           <tr>
             <td><code>0x04</code></td>
             <td>all three (φSHAKE-W ⊕ KP616 ⊕ S512X)</td>
             <td>any one half holds</td>
-            <td class="num">1,458</td>
+            <td class="num">1,328</td>
             <td class="num">2,349</td>
           </tr>
           <tr>
             <td><code>0x05</code></td>
             <td>φHash-XOF (<code>0x50 ‖ q ‖ domain ‖ in</code> over <code>PhiXof</code>)</td>
             <td>φHash holds</td>
-            <td class="num">1,060</td>
+            <td class="num">793</td>
             <td class="num">2,171</td>
           </tr>
           <tr>
             <td><code>0x06</code></td>
             <td>φHash-XOF ⊕ φSHAKE-W (dual-field <code>GF(2⁸) ⊕ GF(2⁷)</code>)</td>
             <td>either suite sponge holds</td>
-            <td class="num">1,596</td>
+            <td class="num">1,307</td>
             <td class="num">2,825</td>
           </tr>
         </tbody>
@@ -2172,10 +2176,11 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
     </div>
     <p class="diagram-cap" style="margin-top:10px;">
       Timings measured on an AMD Ryzen 9 5900XT with AVX2 (<code>phi_bench_kem</code> /
-      <code>phi_bench_dsa</code> over prime-trinomial <code>R₂₃₃</code>, including 2-column <code>76 B</code>
-      <code>φ-KEM-304</code> and verify-before-release signing self-checks; φKEM encaps / decaps measure
-      <code>209 / 274 µs</code> on default <code>0x01</code>, <code>224 / 259 µs</code> on <code>0x05</code>,
-      and <code>268 / 321 µs</code> on <code>0x06</code>, and φDSA warm verify measures <code>114–158 µs</code>).
+      <code>phi_bench_dsa</code> over prime-trinomial <code>R₂₃₃</code>, including 1-column
+      <code>39 B m → 76 B K</code> <code>φ-KEM-304</code> and verify-before-release signing self-checks;
+      φKEM encaps / decaps measure <code>185 / 217 µs</code> on default <code>0x01</code>,
+      <code>186 / 225 µs</code> on <code>0x05</code>, and <code>244 / 284 µs</code> on <code>0x06</code>,
+      and φDSA warm verify measures <code>114–158 µs</code>).
       For comparison, φDSA on plain SHAKE-256 signs in <code>1,503 µs</code> mean (<code>1,019 µs</code> median)
       and warm-verifies in <code>73 µs</code>. <code>φNTRU-DSA</code> uses the same six IDs across domains
       <code>49..64, 89..96</code>.
@@ -2320,7 +2325,7 @@ Stateful (compact):    3 layers × height 7 = 2²¹
           <tr><td><code>L(q+7) = 29, 47, 76, 123 B</code></td><td>φHash tiers</td><td>Output length per tier <code>q</code></td></tr>
           <tr><td><code>233 = F(13), 7 = L(4)</code></td><td>φKEM, φDSA, LH</td><td>Fibonacci prime trinomial degree <code>x²³³ − x − 1</code> and φKEM Lucas module rank</td></tr>
           <tr><td><code>521 = L(13), 1597 = F(17)</code></td><td>φNTRU-DSA</td><td>Lucas &amp; Fibonacci prime trinomial degrees (<code>L521</code> ModFalcon &amp; <code>F1597</code> NTRU)</td></tr>
-          <tr><td><code>1597 = F(17), 89 = F(11), 11 = L(5), 2 = F(3)</code></td><td>φKEM</td><td>Ciphertext compression moduli, <code>E₈</code> Gosset bits per 8-coeff block, and 2-column <code>76 B</code> message carrier</td></tr>
+          <tr><td><code>1597 = F(17), 89 = F(11), 29 = L(7), 11 = L(5)</code></td><td>φKEM</td><td>Ciphertext compression moduli, <code>29</code> stride-29 <code>E₈</code> Gosset blocks × <code>11</code> bits (<code>39 B m</code> in 1 column)</td></tr>
           <tr><td><code>47 = L(8), 21 = F(8), 89 = F(11)</code></td><td>φDSA</td><td>Challenge weights, <code>‖c‖₁</code> and the hint cap <code>ω</code></td></tr>
           <tr><td><code>3 = L(2), 7 = L(4), F(q+9) = 34, 55, 89, 144</code></td><td>φSign (stateful)</td><td>Layers, tree height, FORS trees per tier</td></tr>
           <tr><td><code>8 = F(6), 5 = F(5), {29, 34, 47} = {L(7), F(9), L(8)}</code></td><td>φSLH-DSA (stateless)</td><td><code>8×8</code> hypertree (<code>h=64</code>), <code>log₂ w = 5</code> (<code>w=32</code>), capacity-matched internal node widths</td></tr>
@@ -2414,7 +2419,7 @@ Stateful (compact):    3 layers × height 7 = 2²¹
           </tr>
           <tr>
             <td><code>verify_lattice_security.py</code></td>
-            <td>Estimator calibration against ML-KEM, Rabin Frobenius irreducibility mod <code>7,457</code> &amp; <code>15,359</code>, exact 56-block stride-28 <code>E₈</code> Gosset failure rate (<code>≤ 2⁻¹⁸³·⁵</code>), primal/dual core-SVP, Ducas asymptotic <code>d4f</code>, Wunderer Hybrid BDD+MITM, and Ducas–van Woerden Overstretched-NTRU / ModFalcon fatigue margins (<code>22.4×</code>, <code>30.9×</code>)</td>
+            <td>Estimator calibration against ML-KEM, Rabin Frobenius irreducibility mod <code>7,457</code> &amp; <code>15,359</code>, exact 29-block stride-29 <code>E₈</code> Gosset failure rate (<code>≤ 2⁻¹⁸⁴·⁴</code>), primal/dual core-SVP, Ducas asymptotic <code>d4f</code>, Wunderer Hybrid BDD+MITM, and Ducas–van Woerden Overstretched-NTRU / ModFalcon fatigue margins (<code>22.4×</code>, <code>30.9×</code>)</td>
             <td><code>ctest philattice_verify_security</code></td>
           </tr>
           <tr>
@@ -2439,7 +2444,7 @@ Stateful (compact):    3 layers × height 7 = 2²¹
           </tr>
           <tr>
             <td><code>test_statistical_distributions.cpp</code></td>
-            <td>Empirical distribution &amp; correlation suite: <code>240,000</code>-draw <code>sampler_z_q36</code> <code>χ²</code> / KL / Rényi divergence across fractional centers &amp; power-of-two FACCT scales, exact zero intra-block trinomial covariance under stride-28 <code>E₈</code> interleaving, and boosted-noise (<code>η ∈ {14, 18}</code>) Monte Carlo DFR validation</td>
+            <td>Empirical distribution &amp; correlation suite: <code>240,000</code>-draw <code>sampler_z_q36</code> <code>χ²</code> / KL / Rényi divergence across fractional centers &amp; power-of-two FACCT scales, exact zero intra-block trinomial covariance under stride-29 <code>E₈</code> interleaving, and boosted-noise (<code>η ∈ {14, 18}</code>) Monte Carlo DFR validation</td>
             <td><code>ctest philattice_statistical_dist_qa</code></td>
           </tr>
           <tr>
@@ -2635,7 +2640,7 @@ Stateful (compact):    3 layers × height 7 = 2²¹
       { label: 'ML-KEM-512',           group: 'FIPS 203', kind: 'nist',    pk: 800,  sigct: 768 },
       { label: 'ML-KEM-768',           group: 'FIPS 203', kind: 'nist',    pk: 1184, sigct: 1088 },
       { label: 'ML-KEM-1024',          group: 'FIPS 203', kind: 'nist',    pk: 1568, sigct: 1568 },
-      { label: 'φ-KEM-304',            group: 'FIPS 203', kind: 'phi-lat', pk: 5383, sigct: 2655 },
+      { label: 'φ-KEM-304',            group: 'FIPS 203', kind: 'phi-lat', pk: 2730, sigct: 2451 },
       { label: 'ML-DSA-44',            group: 'FIPS 204', kind: 'nist',    pk: 1312, sigct: 2420 },
       { label: 'ML-DSA-65',            group: 'FIPS 204', kind: 'nist',    pk: 1952, sigct: 3309 },
       { label: 'ML-DSA-87',            group: 'FIPS 204', kind: 'nist',    pk: 2592, sigct: 4627 },
