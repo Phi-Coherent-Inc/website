@@ -722,18 +722,19 @@ footer.site-footer {
 
 <main class="page">
 
-  <div class="commit-line">PHI-CRYPT-CPP 96C166C &nbsp;·&nbsp; PHI-LATTICE-CPP DE2B18D &nbsp;·&nbsp; 2026-12-16</div>
+  <div class="commit-line">PHI-CRYPT-CPP &nbsp;·&nbsp; PHI-LATTICE-CPP &nbsp;·&nbsp; 2026-12-17</div>
   <h1 class="hero-title">Where the hardness in phi-crypt and phi-lattice comes from</h1>
   <p class="hero-lead">
     Six families of mathematics make this suite hard to break. Two are standard lattice
     and block-cipher constructions. Two are permutations designed for this suite: <strong>φHash</strong>,
-    which carries hash-based signatures (stateless φSLH-DSA and stateful φSign), authentication and
-    key derivation, and <strong>φSHAKE-W</strong>, which carries key exchange, φDSA's six hash roles
+    which carries hash-based signatures (compacted stateless φSLH-DSA and stateful φSign), authentication and
+    key derivation, and <strong>φSHAKE-W</strong>, which is the default oracle for key exchange, φDSA's six hash roles
     and φNTRU-DSA's four hash and sampler roles. The fifth is the standard hashes
     Keccak and SHA-512, used as a bulk generator and as optional companion halves.
     The sixth is <strong>AlgHash</strong>, a Poseidon-style hash over the STARK field, used by the
-    zero-knowledge signature variant. Key exchange does not use φHash, and every lattice key
-    names the oracle it uses.
+    zero-knowledge signature variant. Every lattice key names the oracle it uses (<code>0x01</code>–<code>0x06</code>,
+    from default <code>φSHAKE-W</code> to standard-hash combiners, <code>φHash-XOF</code>, or dual-field
+    <code>φHash-XOF ⊕ φSHAKE-W</code>).
   </p>
   <p class="hero-sub">
     Each figure below says what backs it: a theorem, a solver run, a measured distinguisher or
@@ -751,7 +752,7 @@ footer.site-footer {
     <a href="#phihash">φHash &amp; ablations</a>
     <a href="#phishake-w">φSHAKE-W</a>
     <a href="#alghash">AlgHash (Poseidon1)</a>
-    <a href="#oracle-ids">Oracle IDs (0x01–0x04)</a>
+    <a href="#oracle-ids">Oracle IDs (0x01–0x06)</a>
     <a href="#symmetric">φCipher, ΘCB3 &amp; φSign / φSLH-DSA</a>
     <a href="#phi-role">What φ contributes</a>
     <a href="#review">Open review &amp; re-run</a>
@@ -774,7 +775,7 @@ footer.site-footer {
       <article class="root-card r-phihash">
         <div class="root-kicker">Suite Design · Symmetric</div>
         <h3>The φHash permutation</h3>
-        <p>21 rounds over a 273-byte state, 616-bit capacity. At least 196 active S-boxes in any 4 rounds (proven). Carries stateless φSLH-DSA and stateful φSign, the AEAD tag, φKDF, the cipher's key condensing and the hybrid-signature seed split.</p>
+        <p>21 rounds over a 273-byte state, 616-bit capacity. At least 196 active S-boxes in any 4 rounds (proven). Carries stateless φSLH-DSA and stateful φSign, the AEAD tag, φKDF, the cipher's key condensing, the hybrid-signature seed split, and opt-in KemOracle IDs <code>0x05</code>–<code>0x06</code>.</p>
       </article>
       <article class="root-card r-shake">
         <div class="root-kicker">Suite Design · Symmetric</div>
@@ -802,7 +803,8 @@ footer.site-footer {
       primitive directly. A half dot means a supporting role (key condensing, bulk expansion, a
       seed split) that still matters. <strong>"or"</strong> marks a primitive that survives if either
       side holds. The φSHAKE-W column is the key's oracle: φSHAKE-W alone under default ID <code>0x01</code>,
-      or φSHAKE-W XOR the standard hashes under <code>0x02</code> to <code>0x04</code>.
+      φSHAKE-W XOR the standard hashes under <code>0x02</code> to <code>0x04</code>, opt-in <code>φHash-XOF</code>
+      under <code>0x05</code>, or dual-field <code>φHash-XOF ⊕ φSHAKE-W</code> under <code>0x06</code>.
     </p>
 
     <div class="legend">
@@ -865,14 +867,14 @@ footer.site-footer {
             <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">NTRU / ModFalcon key secrecy</span></td>
             <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">MSIS / RSIS forgery</span></td>
             <td></td><td></td>
-            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">seed, nonce, H2P, sampler (domains 49..64)</span></td>
+            <td class="col-shake"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">seed, nonce, H2P, sampler (domains 49..64, 89..96)</span></td>
             <td></td>
             <td class="col-std"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">opt-in half, 0x02–0x04</span></td>
           </tr>
           <tr>
-            <td><span class="prim-name">φSLH-DSA (stateless)</span><span class="prim-ref">SPEC §7.1, SignMode::Stateless (13×5, h=65, magic 0x53)</span></td>
+            <td><span class="prim-name">φSLH-DSA (stateless)</span><span class="prim-ref">SPEC §7.1, SignMode::Stateless (8×8, h=64, w=32, magic 0x53)</span></td>
             <td></td><td></td><td></td>
-            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">WOTS+C, FORS+C &amp; 13-layer hypertree (immutable key)</span></td>
+            <td class="col-phihash"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">WOTS+C (w=32), FORS+C &amp; 8-layer hypertree (immutable key)</span></td>
             <td></td><td></td><td></td>
           </tr>
           <tr>
@@ -965,9 +967,9 @@ footer.site-footer {
       </table>
     </div>
     <p class="sec-intro" style="margin-top:16px; margin-bottom:0;">
-      <strong>φHash</strong> appears in 10 of the 16 rows and <strong>φSHAKE-W</strong> in 9.
-      <strong>AlgHash</strong> appears in one: standalone φDSA and φNTRU-DSA never call it. Key exchange
-      (φKEM, the hybrid KEM, φAKE) uses no φHash. Three rows use both suite permutations: PKE,
+      <strong>φHash</strong> appears in 10 of the 16 rows under default ID <code>0x01</code> (plus key exchange and lattice signatures when opt-in IDs <code>0x05</code> or <code>0x06</code> are chosen) and <strong>φSHAKE-W</strong> in 9.
+      <strong>AlgHash</strong> appears in one: standalone φDSA and φNTRU-DSA never call it. Under default ID <code>0x01</code> (and <code>0x02</code>–<code>0x04</code>), key exchange
+      (φKEM, the hybrid KEM, φAKE) uses no φHash. Three rows always use both suite permutations: PKE,
       whose key comes from φSHAKE-W and whose AEAD tag is φHash, and the stateful &amp; stateless hybrid
       signatures, where φSHAKE-W serves only the φDSA leg.
     </p>
@@ -1016,9 +1018,9 @@ footer.site-footer {
             <td><strong>FIPS 203</strong><br><span class="prim-ref">ML-KEM-512 / 768 / 1024</span></td>
             <td><strong>φ-KEM-304</strong><br><span class="prim-ref"><code>PHI_KEM_Q2</code> · <code>phi::pqc</code></span></td>
             <td>Module-LWE + <code>FO^⊥</code></td>
-            <td>Stateless KEM (IND-CCA2)</td>
-            <td>NIST 1024: <code>1,568 / 1,568 B</code><br>φ-KEM-304: <code>2,730 / 2,451 B</code></td>
-            <td><code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code> (<code>p=F(13)=233, k=L(4)=7, N=1,631</code>, <strong>inert <code>q=7,457</code></strong>) + two-stage <code>E₈</code> Gosset (<code>24×11b</code>) + <code>(1597, 89)</code> Barrett quantizers: zero subfields/ideals, higher core-SVP (<code>396.8 / 360.1</code> primal, <code>379.6 / 344.5</code> dual) and tighter DFR (<code>≤ 2⁻¹⁸⁴·⁷</code>), at <code>1.56×</code> ciphertext / <code>1.74×</code> pk size and Karatsuba <code>int64</code> engine</td>
+            <td>Stateless KEM (IND-CCA2, <code>K = 76 B</code>)</td>
+            <td>NIST 1024: <code>1,568 / 1,568 B</code> (<code>K=32 B</code>)<br>φ-KEM-304: <code>5,383 / 2,655 B</code> (<code>K=76 B</code>)</td>
+            <td><code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code> (<code>p=F(13)=233, k=L(4)=7, cols=F(3)=2, N=1,631</code>, <strong>inert <code>q=7,457</code></strong>) + native <code>76 B</code> (<code>608</code> cl / <code>304</code> Grover) session key <code>K</code> + <code>56</code> stride-28 interleaved <code>E₈</code> Gosset blocks (<code>56×11b = 616 ≥ 608b</code>, zero intra-block trinomial covariance) + <code>(1597, 89)</code> 40-bit Barrett quantizers: zero subfields/ideals, closes the 32-byte session-key Grover gap, higher core-SVP (<code>396.8 / 360.1</code> primal, <code>379.6 / 344.5</code> dual, <code>354.4 / 321.6</code> Ducas <code>d4f</code>) and tighter DFR (<code>≤ 2⁻¹⁸³·⁵</code>), at <code>1.69×</code> ciphertext / <code>3.43×</code> pk size and Karatsuba <code>int64</code> engine</td>
           </tr>
           <tr>
             <td><strong>FIPS 204</strong><br><span class="prim-ref">ML-DSA-44 / 65 / 87</span></td>
@@ -1026,15 +1028,15 @@ footer.site-footer {
             <td>Module-LWE + Strong-UF MSIS</td>
             <td>Stateless · Pure, Pre-Hash, External-<code>μ</code>, Hedged, ZK</td>
             <td>NIST 87: <code>2,592 / 4,627 B</code><br>φDSA: <code>4,985 / 6,583 B</code></td>
-            <td><code>Z_Q[x]/(x²³³ − x − 1)</code> over shared 30-bit STARK prime <code>Q=1,342,832,641</code>, <code>10×10</code> module (<code>N=2,330</code>), <code>324.22</code>-bit <code>{±1, ±2}</code> challenge: zero subfields, higher same-model core-SVP (<code>286.5 / 260.0</code> MLWE, <code>284.7 / 258.4</code> SUF-MSIS) and circuit-native <code>φDSA-ZK</code> on the same keys, at <code>1.42×</code> signature size and <code>15.94</code> expected aborts (vs. <code>3.85</code> for ML-DSA-87)</td>
+            <td><code>Z_Q[x]/(x²³³ − x − 1)</code> over shared 30-bit STARK prime <code>Q=1,342,832,641</code>, <code>10×10</code> module (<code>N=2,330</code>), <code>324.22</code>-bit <code>{±1, ±2}</code> challenge, verify-before-release fault self-check: zero subfields, higher same-model core-SVP (<code>286.5 / 260.0</code> MLWE, <code>284.7 / 258.4</code> SUF-MSIS, <code>264.4 / 240.0</code> Ducas <code>d4f</code>) and circuit-native <code>φDSA-ZK</code> on the same keys, at <code>1.42×</code> signature size and <code>15.94</code> expected aborts (vs. <code>3.85</code> for ML-DSA-87)</td>
           </tr>
           <tr>
             <td><strong>FIPS 205</strong><br><span class="prim-ref">SLH-DSA-128 / 192 / 256 (s/f)</span></td>
             <td><strong>φSLH-DSA</strong> (stateless) &amp; <strong>φSign</strong> (stateful)<br><span class="prim-ref"><code>SignMode::{Stateless, Stateful}</code></span></td>
             <td>Hash-only (<code>φHash</code>)</td>
-            <td>Dual-mode: Stateless <code>13×5</code> (<code>h=65</code>) &amp; Stateful <code>3×7</code> (<code>h=21</code>)</td>
-            <td>NIST 128s..256f: <code>32..64 / 7,856..49,856 B</code><br>φSLH-DSA q=0..2: <code>29..76 / 40,021..265,907 B</code></td>
-            <td>Checksum-free <code>φ-WOTS+C</code> (<code>w=8</code>) + <code>FORS+C</code> + wider Lucas digests (<code>29 / 47 / 76 B</code>): larger signatures than same-category <code>w=16</code> SLH-DSA across all tiers; rests on unreviewed <code>φHash</code> (<code>308</code>-bit sponge cap)</td>
+            <td>Dual-mode: Stateless <code>8×8</code> (<code>h=64, w=32</code>) &amp; Stateful <code>3×7</code> (<code>h=21, w=8</code>)</td>
+            <td>NIST 128s..256f: <code>32..64 / 7,856..49,856 B</code><br>φSLH-DSA q=0..2: <code>29..76 / 20,977..57,126 B</code></td>
+            <td>Compacted <code>8×8</code> hypertree + checksum-free <code>φ-WOTS+C</code> (<code>w=32</code>, 5-bit digits) + <code>FORS+C</code> (height 9) + capacity-matched internal nodes (<code>{29, 34, 47} B</code>, keeping <code>L(q+7) = {29, 47, 76} B</code> external keys): <code>4.65×</code> smaller at <code>q=2</code> (<code>57,126 B = 1.15×</code> SLH-DSA-256f while carrying 376-bit internal nodes; <code>28,476 B</code> at <code>q=1</code> beats <code>192f</code>); rests on unreviewed <code>φHash</code> (<code>308</code>-bit sponge cap)</td>
           </tr>
           <tr>
             <td><strong>FIPS 206</strong> (Draft)<br><span class="prim-ref">FN-DSA-512 / 1024 (Falcon)</span></td>
@@ -1042,7 +1044,7 @@ footer.site-footer {
             <td>NTRU / ModFalcon KR + MSIS / RSIS</td>
             <td>Stateless compact · Pure mode, Hedged default</td>
             <td>NIST 512/1024: <code>897/1,793 · 666/1,280 B</code><br>φNTRU-DSA: <code>1,826/3,196 · 1,184/2,448 B</code></td>
-            <td>Prime trinomials <code>x⁵²¹−x−1</code> (ModFalcon <code>d=2</code>, inert <code>q=15,359</code>) &amp; <code>x¹⁵⁹⁷−x−1</code> (<code>d=1</code>, <code>q=65,521</code>); zero float &amp; zero hardware division (<code>Q36</code> Schur-Cholesky Klein GPV + FACCT <code>F(8)=21</code> <code>samplerZ</code>); eliminates <code>2^k</code> subfield tower and exceeds FN-DSA core-SVP (<code>F1597</code> clears <code>304</code>b quantum on both KR &amp; SIS), at <code>~1.8–1.9×</code> wire sizes and offline variable-time <code>keygen</code></td>
+            <td>Prime trinomials <code>x⁵²¹−x−1</code> (ModFalcon <code>d=2</code>, inert <code>q=15,359</code>, <code>22.4×</code> below overstretched-NTRU fatigue) &amp; <code>x¹⁵⁹⁷−x−1</code> (<code>d=1</code>, <code>q=65,521</code>, <code>30.9×</code> below fatigue); zero float &amp; zero hardware division (<code>Q36</code> Schur-Cholesky Klein GPV + FACCT <code>F(8)=21</code> <code>samplerZ</code> + verify-before-release self-check); eliminates <code>2^k</code> subfield tower and exceeds FN-DSA core-SVP (<code>F1597</code> clears <code>304</code>b quantum on KR, SIS &amp; Ducas <code>d4f</code>), at <code>~1.8–1.9×</code> wire sizes and offline variable-time <code>keygen</code></td>
           </tr>
         </tbody>
       </table>
@@ -1070,8 +1072,9 @@ footer.site-footer {
           wire serializers (including the 1-byte <code>KemOracle</code> ID prefix on <code>φ-KEM-304</code>,
           <code>φDSA</code>, and <code>φNTRU-DSA</code> public keys). Prime-trinomial <code>φNTRU-DSA-L521 / F1597</code>
           trades <code>1,184 / 2,448 B</code> fixed signatures (<code>1,826 / 3,196 B</code> public keys) for zero
-          proper subfields, zero floats, and higher core-SVP security, while <code>w=8</code> stateless
-          <code>φSLH-DSA</code> spans <code>40,021 / 103,036 / 265,907 B</code> across <code>q = 0, 1, 2</code>.
+          proper subfields, zero floats, and higher core-SVP security, while compacted <code>w=32</code> stateless
+          <code>φSLH-DSA</code> spans <code>20,977 / 28,476 / 57,126 B</code> across <code>q = 0, 1, 2</code>
+          (<code>4.65×</code> smaller at <code>q=2</code> than uncompacted <code>w=8</code>).
         </p>
       </div>
 
@@ -1134,14 +1137,14 @@ footer.site-footer {
               <tr>
                 <td>Target security category</td>
                 <td>NIST Cat 1 / Cat 3 / Cat 5 (<code>128 / 192 / 256</code>-bit AES equivalence)</td>
-                <td>Single tier sized above the <code>q=2</code> <code>304</code>-bit quantum core-SVP lattice bar (see <a href="#kem">per-axis profile</a>)</td>
-                <td>Over-provisions offline lattice work; CCA failure-finding caps near <code>184.7</code> bits, shared secret <code>K</code> at <code>256</code> classical / <code>128</code> Grover bits</td>
+                <td>Single tier sized above the <code>q=2</code> <code>304</code>-bit quantum core-SVP &amp; <code>304</code>-bit session-key Grover bar (see <a href="#kem">per-axis profile</a>)</td>
+                <td>Over-provisions offline lattice work and upgrades shared secret <code>K</code> to <code>76 B</code> (<code>608</code> classical / <code>304</code> Grover bits); CCA failure-finding caps near <code>183.5</code> bits and sponge RO at <code>308</code> bits</td>
               </tr>
               <tr>
                 <td>Ring &amp; module dimension</td>
                 <td><code>R_q = Z₃₃₂₉[x]/(x²⁵⁶ + 1)</code>; <code>k ∈ {2, 3, 4}</code> ⇒ <code>N ∈ {512, 768, 1,024}</code> (<code>2^k</code> cyclotomic tower)</td>
-                <td><code>R_q = Z₇₄₅₇[x]/(x²³³ − x − 1)</code>; Fibonacci prime <code>p = F(13) = 233</code>, Lucas rank <code>k = L(4) = 7</code> ⇒ <code>N = 1,631</code></td>
-                <td><code>Gal = S₂₃₃</code>: zero proper subfields and zero nontrivial ring automorphisms; two-stage <code>E₈</code> Gosset packs 256 bits into <code>192 ≤ 233</code> coords</td>
+                <td><code>R_q = Z₇₄₅₇[x]/(x²³³ − x − 1)</code>; Fibonacci prime <code>p = F(13) = 233</code>, Lucas rank <code>k = L(4) = 7</code>, <code>cols = F(3) = 2</code> ⇒ <code>N = 1,631</code> per column (<code>B ∈ R_q^{7×2}</code>)</td>
+                <td><code>Gal = S₂₃₃</code>: zero proper subfields and zero nontrivial ring automorphisms; <code>56</code> stride-28 <code>E₈</code> Gosset blocks pack <code>608</code> bits into <code>448 ≤ 466</code> coords across <code>(v, v₁)</code></td>
               </tr>
               <tr>
                 <td>Modulus <code>q</code> &amp; polynomial engine</td>
@@ -1153,49 +1156,49 @@ footer.site-footer {
                 <td>Noise distribution</td>
                 <td><code>CBD(η₁, η₂)</code>: <code>(3, 2)</code> for 512; <code>(2, 2)</code> for 768 &amp; 1024</td>
                 <td>Symmetric <code>CBD(η = 2)</code> (<code>σ = 1.0</code>, support <code>−2..+2</code>) for all secret &amp; error vectors</td>
-                <td>Constant-time 2-bit popcount difference (117 B per poly); paired with <code>k = 7</code> and <code>E₈</code> Gosset reconciliation</td>
+                <td>Constant-time 2-bit popcount difference (117 B per poly); paired with <code>k = 7</code> and stride-28 <code>E₈</code> Gosset reconciliation</td>
               </tr>
               <tr>
                 <td>Message reconciliation</td>
                 <td>Uncoded 1 bit per coefficient (<code>0</code> vs. <code>⌊q/2⌋</code>) across 256 coefficients</td>
-                <td>Load-bearing two-stage <strong><code>E₈</code> Gosset Lattice</strong> (<code>⌊q/4⌉·RM(1,3) + ⌊q/2⌉·RM(2,3)</code>: 8 coefficients ↔ <code>L(5) = 11</code> bits, 24 blocks = 264 bits in 192 coords) via WHT + Wagner parity</td>
-                <td>1-bit/coord cannot carry 256 bits in <code>p=233</code> coords, and uncoded 2-bit/coord <code>4</code>-ASK fails FO (<code>δ = 2⁻⁴⁴·²</code>); <code>E₈</code> Gosset lowers compressed DFR by <code>&gt; 140</code> bits</td>
+                <td>Load-bearing two-stage <strong><code>E₈</code> Gosset Lattice with stride-28 trinomial interleaving</strong> (<code>coord = blk + 28·lane</code>: 8 coefficients ↔ <code>L(5) = 11</code> bits, <code>56</code> blocks = <code>616 ≥ 608</code> bits across <code>(v, v₁)</code>) via WHT + Wagner parity</td>
+                <td>Stride-28 spacing (<code>28 ≤ |b−a| ≤ 196 ⊂ [2, 231]</code>) guarantees 100% disjoint trinomial convolution supports (exact zero intra-block covariance, eliminating <code>+0.343</code> lag-1 correlation); uncoded <code>4</code>-ASK fails FO (<code>δ = 2⁻⁴³·⁰</code>), whereas <code>E₈</code> Gosset lowers compressed DFR by <code>&gt; 140</code> bits</td>
               </tr>
               <tr>
                 <td>Ciphertext quantization</td>
                 <td>Power-of-two rounding <code>(d_u, d_v)</code>: <code>(10, 4)</code> for 512/768; <code>(11, 5)</code> for 1024</td>
-                <td>Fibonacci moduli <code>q_u = F(17) = 1,597</code> (11 bits), <code>q_v = F(11) = 89</code> (7 bits); 36-bit Barrett proven exact</td>
-                <td><code>0</code> hardware divisions; <code>static_assert(verify_barrett_36_quantizers())</code> checks all <code>7457 / 1597 / 89</code> residues at compile time</td>
+                <td>Fibonacci moduli <code>q_u = F(17) = 1,597</code> (11 bits), <code>q_v = F(11) = 89</code> (7 bits); 40-bit Barrett proven exact</td>
+                <td><code>0</code> hardware divisions; <code>static_assert(verify_barrett_quantizers())</code> checks all <code>7457 / 1597 / 89</code> residues at compile time</td>
               </tr>
               <tr>
                 <td>Decryption failure rate <code>δ</code></td>
                 <td><code>2⁻¹³⁸·⁸</code> (512) · <code>2⁻¹⁶⁴·⁸</code> (768) · <code>2⁻¹⁷⁴·⁸</code> (1024)</td>
-                <td><strong><code>≤ 2⁻¹⁸⁴·⁷</code></strong> compressed (<code>2p</code>-term trinomial fold) · <code>2⁻³⁷⁵·⁶</code> uncompressed</td>
-                <td><code>~10</code> bits tighter than ML-KEM-1024 and <code>&gt; 56</code> bits below the <code>2⁻¹²⁸</code> FO gate</td>
+                <td><strong><code>≤ 2⁻¹⁸³·⁵</code></strong> compressed (56-block stride-28 <code>E₈</code>, <code>2p</code>-term fold) · <code>2⁻³⁷⁴·⁴</code> uncompressed</td>
+                <td><code>~8.7</code> bits tighter than ML-KEM-1024 and <code>&gt; 55</code> bits below the <code>2⁻¹²⁸</code> FO gate; verified empirically under boosted noise (<code>η ∈ {14, 18}</code>)</td>
               </tr>
               <tr>
-                <td>Core-SVP (same model)</td>
-                <td>512: <code>118.6 / 107.6</code> · 768: <code>182.2 / 165.4</code> · 1024: <code>255.2 / 231.6</code> (classical / quantum)</td>
-                <td>Primal <strong><code>396.8 / 360.1</code></strong> (<code>β=1359</code>) · Dual <strong><code>379.6 / 344.5</code></strong> (<code>β=1300</code>) (classical / quantum)</td>
-                <td><code>+141.6</code> classical / <code>+128.5</code> quantum bits over ML-KEM-1024 on primal (<code>+124.4 / +112.9</code> on dual)</td>
+                <td>Core-SVP &amp; hybrid models</td>
+                <td>512: <code>118.6 / 107.6</code> · 768: <code>182.2 / 165.4</code> · 1024: <code>255.2 / 231.6</code> (classical / quantum; 1024 Ducas <code>d4f</code> <code>235.5 / 213.8</code>)</td>
+                <td>Primal <strong><code>396.8 / 360.1</code></strong> (<code>β=1359</code>) · Dual <strong><code>379.6 / 344.5</code></strong> (<code>β=1300</code>) · Ducas <code>d4f</code> <strong><code>354.4 / 321.6</code></strong> · Wunderer Hybrid <strong><code>459.9 / 364.4</code></strong></td>
+                <td><code>+141.6</code> classical / <code>+128.5</code> quantum bits over ML-KEM-1024 on primal, and still clears <code>304</code>b quantum after asymptotic <code>d4f</code> subtraction (<code>321.6</code>b)</td>
               </tr>
               <tr>
                 <td>Wire sizes (<code>pk / sk / ct / K</code>)</td>
                 <td>512: <code>800 / 1,632 / 768 / 32 B</code><br>768: <code>1,184 / 2,400 / 1,088 / 32 B</code><br>1024: <code>1,568 / 3,168 / 1,568 / 32 B</code></td>
-                <td>Lattice: <code>2,729 / 5,490 / 2,451 / 32 B</code><br><code>phi::pqc</code> (+1 B ID): <code>2,730 / 5,491 / 2,451 / 32 B</code></td>
-                <td><code>ct</code> is <code>1.56×</code> ML-KEM-1024 (<code>+883 B</code>); <code>pk</code> is <code>1.74×</code> (13-bit packed mod <code>7,457</code>); keygen seed is <code>76 B</code> vs. FIPS 203's <code>64 B</code></td>
+                <td>Lattice: <code>5,382 / 10,840 / 2,655 / 76 B</code><br><code>phi::pqc</code> (+1 B ID): <code>5,383 / 10,841 / 2,655 / 76 B</code></td>
+                <td><code>ct</code> is <code>1.69×</code> ML-KEM-1024 (<code>+1,087 B</code>); <code>pk</code> is <code>3.43×</code> (2-column 13-bit packed mod <code>7,457</code>); shared secret <code>K</code> and keygen seed are both <code>76 B</code> (<code>L(9)</code>)</td>
               </tr>
               <tr>
                 <td>Random oracle &amp; agility</td>
                 <td>Fixed <code>SHA3-256</code>, <code>SHA3-512</code>, <code>SHAKE-128</code>, <code>SHAKE-256</code></td>
-                <td>Key-bound <code>KemOracle</code> ID: <code>0x01</code> <code>φSHAKE-W</code>, <code>0x02–0x04</code> XOR combiners (<code>KP616</code> / <code>S512X</code>), or standalone <code>SHAKE-256</code></td>
-                <td>Avoids single-hash lock-in under <code>0x02–0x04</code>; default <code>0x01</code> rests on unreviewed <code>φSHAKE-W</code></td>
+                <td>Key-bound <code>KemOracle</code> ID: <code>0x01</code> <code>φSHAKE-W</code>, <code>0x02–0x04</code> standard-hash XOR combiners (<code>KP616</code> / <code>S512X</code>), <code>0x05</code> <code>φHash-XOF</code>, <code>0x06</code> <code>φHash-XOF ⊕ φSHAKE-W</code>, or standalone <code>SHAKE-256</code></td>
+                <td>Avoids single-hash lock-in under <code>0x02–0x04</code> and <code>0x06</code>; default <code>0x01</code> rests on unreviewed <code>φSHAKE-W</code></td>
               </tr>
               <tr>
                 <td>Constant-time &amp; adversarial checks</td>
                 <td>FIPS 203 §7.2 canonical 12-bit <code>pk &lt; 3329</code> check, <code>FO^⊥</code> implicit reject, <code>sk</code> hash check</td>
-                <td><code>ctgrind</code>-verified <code>decaps</code>, <code>E₈</code> decode &amp; <code>deserialize_sk</code>; <code>0 div/idiv</code> enforced in CI; rejects 13-bit <code>pk ≥ 7457</code>, non-zero pad bits, poisoned <code>sk</code> (<code>‖b−As‖∞ &gt; η</code> even with valid <code>H(pk)</code>), non-canonical <code>u ≥ 1597 / v ≥ 89</code></td>
-                <td>Full FIPS 203 §7.2 deserialization hygiene plus secret-norm and LWE-residual validation on <code>sk</code> import</td>
+                <td><code>ctgrind</code> + cropped-percentile <code>dudect</code> verified <code>decaps</code>, <code>E₈</code> decode &amp; <code>deserialize_sk</code>; <code>0 div/idiv</code> enforced in CI; 15,000-iter + <code>libFuzzer</code> wire canonicality; rejects 13-bit <code>pk ≥ 7457</code>, non-zero pad bits, poisoned <code>sk</code> (<code>‖B−AS‖∞ &gt; η</code> even with valid <code>H(pk)</code>), non-canonical <code>u ≥ 1597 / v ≥ 89</code></td>
+                <td>Full FIPS 203 §7.2 deserialization hygiene plus secret-norm, LWE-residual, statistical timing, and empirical DFR verification</td>
               </tr>
             </tbody>
           </table>
@@ -1250,9 +1253,9 @@ footer.site-footer {
                 <td>Enforces all four ML-DSA gates (<code>‖z‖∞</code>, <code>LowBits</code>, <code>c·t₀</code>, <code>‖h‖₁ ≤ ω</code>) with 9-bit <code>pack_w1</code> (<code>2,622 B</code>); higher abort rate (~<code>4.1×</code> ML-DSA-87) is the cost of trinomial <code>2×</code> folding (<code>β = 1,246</code>) across <code>K=L=10</code></td>
               </tr>
               <tr>
-                <td>Core-SVP (same model)</td>
+                <td>Core-SVP &amp; hybrid models</td>
                 <td>44: MLWE <code>123.8 / 112.4</code> · 65: MLWE <code>182.2 / 165.4</code><br>87: MLWE <code>252.0 / 228.7</code> (<code>β=863</code>) · Strong-UF MSIS <code>224.5 / 203.8</code> (classical / quantum)</td>
-                <td>MLWE <strong><code>286.5 / 260.0</code></strong> (<code>β=981</code>, dual <code>294.9 / 267.7</code>) · Strong-UF MSIS <strong><code>284.7 / 258.4</code></strong> (<code>β=975</code>, <code>ℓ₂/Q = 0.437 &lt; 1</code>)</td>
+                <td>MLWE <strong><code>286.5 / 260.0</code></strong> (<code>β=981</code>, dual <code>294.9 / 267.7</code>) · Strong-UF MSIS <strong><code>284.7 / 258.4</code></strong> (<code>β=975</code>, <code>ℓ₂/Q = 0.437 &lt; 1</code>) · Ducas <code>d4f</code> <strong><code>264.4 / 240.0</code></strong> · Wunderer Hybrid <strong><code>306.6 / 258.4</code></strong></td>
                 <td><code>+34.5</code> classical bits on MLWE and <code>+60.2</code> on Strong-UF MSIS over ML-DSA-87 in the norm-below-<code>Q</code> regime</td>
               </tr>
               <tr>
@@ -1274,10 +1277,10 @@ footer.site-footer {
                 <td>Avoids Keccak bit-unpacking in STARK verifiers; trades reliance on unreviewed 64-round <code>AlgHash</code></td>
               </tr>
               <tr>
-                <td>Oracle &amp; constant-time checks</td>
+                <td>Oracle, fault &amp; constant-time checks</td>
                 <td>Single <code>SHAKE-128 / 256</code>; canonical hint &amp; <code>z</code> checks</td>
-                <td>6 role oracles (<code>DsaRole</code> domains <code>25..48</code>) + <code>SHAKE-256</code> PRG; <code>ctgrind</code>-clean <code>keygen / deserialize_sk / sign</code>; <code>0 div/idiv</code>; rejects <code>±(γ₁−β)</code> wire gaps, <code>t₁ &gt; 81,959</code>, hint idx <code>≥ 233</code>/order/dup/pad, poisoned <code>sk</code></td>
-                <td>Key-bound <code>tr</code> cache tag prevents cross-oracle cache poisoning; <code>φDSA-ZK</code> enforces strict canonical <code>&lt; Q</code> <code>c̃</code> limbs</td>
+                <td>6 role oracles (<code>DsaRole</code> domains <code>25..48, 77..88</code> across IDs <code>0x01–0x06</code>) + <code>SHAKE-256</code> PRG; runtime <strong>verify-before-release fault self-check</strong>; <code>ctgrind</code> + <code>dudect</code> clean <code>keygen / deserialize_sk / sign</code>; <code>0 div/idiv</code>; rejects <code>±(γ₁−β)</code> wire gaps, <code>t₁ &gt; 81,959</code>, hint idx <code>≥ 233</code>/order/dup/pad, poisoned <code>sk</code></td>
+                <td>Key-bound <code>tr</code> cache tag prevents cross-oracle cache poisoning; faulted signing glitches abort before releasing secret-leaking <code>(z, c)</code> pairs (<code>test_fault_injection.cpp</code>)</td>
               </tr>
             </tbody>
           </table>
@@ -1308,28 +1311,28 @@ footer.site-footer {
                 <td>Closes the prior stateful-only gap: deployments without monotonic storage use <code>φSLH-DSA</code> or <code>StatelessHybridSig</code></td>
               </tr>
               <tr>
-                <td>Underlying hash &amp; capacity</td>
+                <td>Underlying hash &amp; node widths</td>
                 <td><code>SHAKE-256</code> (512-bit cap) or <code>SHA-256 / SHA-512</code>; node width <code>n ∈ {16, 24, 32} B</code> (<code>128 / 192 / 256</code> bits)</td>
-                <td><code>φHash</code> in <code>HashDomain::Sign</code> (<code>616</code>-bit sponge capacity ⇒ <code>308</code>-bit generic cap); node width <code>n = L(q+7) ∈ {29, 47, 76} B</code> (<code>232 / 376 / 608</code> bits) for <code>q = 0, 1, 2</code></td>
-                <td>Wider per-node digests expand signatures; generic security is capped at <code>116</code>b collision / <code>232</code>b preimage (<code>q=0</code>) and <code>308</code>b (<code>q=1, 2</code>); rests on unreviewed <code>φHash</code></td>
+                <td><code>φHash</code> in <code>HashDomain::Sign</code> (<code>616</code>-bit sponge capacity ⇒ <code>308</code>-bit generic cap); external keys keep <code>L(q+7) ∈ {29, 47, 76} B</code>, while stateless <code>φSLH-DSA</code> caps internal tree/WOTS/FORS nodes at <strong><code>slh_node_bytes(q) ∈ {29, 34, 47} B</code></strong> (<code>232 / 272 / 376</code> bits) for <code>q = 0, 1, 2</code></td>
+                <td>Matches internal node width to <code>φHash</code>'s <code>308</code>-bit sponge capacity ceiling instead of paying 608-bit internal bloat; rests on unreviewed <code>φHash</code></td>
               </tr>
               <tr>
                 <td>Hypertree geometry <code>(d, h', h)</code></td>
                 <td><code>128s / 192s</code>: <code>7×9 (h=63)</code> · <code>128f / 192f</code>: <code>22×3 (h=66)</code><br><code>256s</code>: <code>8×8 (h=64)</code> · <code>256f</code>: <code>17×4 (h=68)</code></td>
-                <td><strong>Stateless <code>φSLH-DSA</code></strong>: <code>F(7)×F(5) = 13×5 (h=65)</code>, <code>2⁶⁵</code> virtual leaves (32 leaves/subtree)<br><strong>Stateful <code>φSign</code></strong>: <code>L(2)×L(4) = 3×7 (h=21)</code>, <code>2²¹</code> leaves</td>
-                <td><code>φSLH-DSA</code>'s <code>h=65</code> sits inside FIPS 205's <code>2⁶³..2⁶⁸</code> leaf space with 32-leaf subtrees (416 leaves per signature)</td>
+                <td><strong>Stateless <code>φSLH-DSA</code></strong>: <code>F(6)×F(6) = 8×8 (h=64)</code>, <code>2⁶⁴</code> virtual leaves (256 leaves/subtree, matching <code>256s</code>)<br><strong>Stateful <code>φSign</code></strong>: <code>L(2)×L(4) = 3×7 (h=21)</code>, <code>2²¹</code> leaves</td>
+                <td><code>8</code> hypertree layers (down from 13) cuts transmitted WOTS+C auth trees by <code>38.5%</code> while preserving <code>2⁶⁴</code> stateless leaf space</td>
               </tr>
               <tr>
                 <td>OTS construction</td>
                 <td>WOTS+ with <code>w = 16</code> (4-bit digits) + checksum chains (<code>35 / 51 / 67</code> total chains)</td>
-                <td>Checksum-free target-sum <strong><code>φ-WOTS+C</code></strong> with <code>w = 8</code> (3-bit digits, <code>78 / 126 / 203</code> chains; modal sum <code>273 / 441 / 710</code> via <code>wots_ctr</code>)</td>
-                <td>Eliminates checksum chains via 8-way parallel counter grinding; <code>w=8</code> increases chain count vs. <code>w=16</code></td>
+                <td><strong>Stateless <code>φSLH-DSA</code></strong>: checksum-free target-sum <strong><code>φ-WOTS+C</code></strong> with <strong><code>w = 32</code></strong> (5-bit digits, <code>47 / 55 / 76</code> chains; modal sums <code>725 / 849 / 1,170</code>)<br><strong>Stateful <code>φSign</code></strong>: <code>w = 8</code> (3-bit digits, <code>78 / 126 / 203</code> chains; modal sums <code>273 / 441 / 710</code>)</td>
+                <td><code>w=32</code> + checksum-free 8-way parallel counter grinding cuts WOTS chain count by <code>40%–63%</code> vs. <code>w=8</code></td>
               </tr>
               <tr>
                 <td>Few-time signature (FTS)</td>
                 <td>FORS: <code>128s (14, 12)</code> · <code>128f (33, 6)</code> · <code>192s (17, 14)</code> · <code>192f (33, 8)</code> · <code>256s (22, 14)</code> · <code>256f (35, 9)</code></td>
-                <td><strong><code>FORS+C</code></strong> (1 forced-zero chunk, <code>F(q+9)−1 = 33 / 54 / 88</code> transmitted trees): height <code>a = F(6) = 8</code> (stateless; combinatorial subset-resilience <code>&gt; 193 / 284 / 415</code> bits after <code>2⁶⁴</code> sigs, overall capped at <code>φHash</code>'s <code>232 / 308</code>b bound) / <code>a = L(4) = 7</code> (stateful rollback net)</td>
-                <td>Combinatorial FORS term never bottlenecks the underlying hash bound; stateful mode retains <code>FORS+C</code> as rollback defense-in-depth</td>
+                <td><strong><code>FORS+C</code></strong>: stateless height <code>a = 9</code> (512 leaves), <code>28 / 33 / 54</code> transmitted trees + 1 forced-zero 9-bit tree (exact FIPS 205 Poisson(<code>λ=1</code>) subset-resilience at <code>2⁶⁴</code> sigs = <code>189.0 / 216.2 / 322.6</code> bits); stateful height <code>a = L(4) = 7</code> (<code>33 / 54 / 88</code> trees, rollback net)</td>
+                <td>Combinatorial FORS+C bound comfortably clears each tier's security bar; stateful mode retains <code>FORS+C</code> as rollback defense-in-depth</td>
               </tr>
               <tr>
                 <td>Context &amp; randomization</td>
@@ -1340,14 +1343,14 @@ footer.site-footer {
               <tr>
                 <td>Wire sizes (<code>pk / sk / sig</code>)</td>
                 <td><code>128s/f</code>: <code>32 / 64 / 7,856 · 17,088 B</code><br><code>192s/f</code>: <code>48 / 96 / 16,224 · 35,664 B</code><br><code>256s/f</code>: <code>64 / 128 / 29,792 · 49,856 B</code></td>
-                <td><strong>Stateless <code>φSLH-DSA</code></strong> (seed <code>n</code> B, <code>pk</code> <code>n</code> B):<br><code>q=0 (29 B)</code>: <code>40,021 B</code> · <code>q=1 (47 B)</code>: <code>103,036 B</code> · <code>q=2 (76 B)</code>: <code>265,907 B</code><br><strong>Stateful <code>φSign</code></strong> (<code>q=0..2</code>): <code>15,131 / 39,173 / 101,558 B</code></td>
-                <td>Larger than same-category <code>w=16</code> SLH-DSA at every tier (<code>q=0</code>'s <code>29 B</code> nodes exceed <code>192f</code> by <code>1.12×</code>; <code>q=1</code>'s <code>47 B</code> nodes exceed <code>256f</code> by <code>2.07×</code>; <code>q=2</code> trades <code>265,907 B</code> for 608-bit nodes)</td>
+                <td><strong>Stateless <code>φSLH-DSA</code></strong> (<code>pk</code> <code>29 / 47 / 76 B</code>, seed <code>58 / 94 / 152 B</code>):<br><code>q=0</code>: <strong><code>20,977 B</code></strong> · <code>q=1</code>: <strong><code>28,476 B</code></strong> · <code>q=2</code>: <strong><code>57,126 B</code></strong><br><strong>Stateful <code>φSign</code></strong> (<code>q=0..2</code>): <code>15,131 / 39,173 / 101,558 B</code></td>
+                <td><strong><code>4.65×</code> compaction at <code>q=2</code></strong>: <code>q=0</code> is <code>1.23×</code> <code>128f</code>; <code>q=1</code> (<code>28,476 B</code>) is <code>20%</code> smaller than <code>192f</code>; <code>q=2</code> (<code>57,126 B</code>) is within <code>1.15×</code> of <code>256f</code> while carrying 376-bit internal nodes</td>
               </tr>
               <tr>
-                <td>Hybrid &amp; constant-time verification</td>
+                <td>Hybrid, fault &amp; constant-time verification</td>
                 <td>Standalone standard; no built-in lattice hybrid specified in FIPS 205</td>
-                <td><strong><code>StatelessHybridSig</code></strong> (<code>φSLH-DSA ⊕ φDSA</code>, zero state); <strong><code>phictgrind_sign</code></strong> Valgrind taint clean (<code>0</code> errors across stateful &amp; stateless <code>keygen + sign</code>); 8-thread concurrency stress tested</td>
-                <td>Dual-assumption unforgeability without counter state; single-leg stripping and key-substitution blocked in <code>phiadv_pqc_qa</code></td>
+                <td><strong><code>StatelessHybridSig</code></strong> (<code>φSLH-DSA ⊕ φDSA</code>, zero state); <strong><code>phictgrind_sign</code></strong> Valgrind taint clean (<code>0</code> errors across stateful &amp; stateless <code>keygen + sign</code>); stateful power-loss, 8-thread fault storm &amp; SRAM cache-glitch tested (<code>phisign_fault_persistence</code>)</td>
+                <td>Dual-assumption unforgeability without counter state; single-leg stripping, key-substitution, and NVRAM crash rollback verified</td>
               </tr>
             </tbody>
           </table>
@@ -1405,7 +1408,7 @@ footer.site-footer {
                 <td>Gaussian GPV sampler (<code>samplerZ</code>)</td>
                 <td>Recursive tree <code>ffSampling</code> + variable-iteration CDT / <code>BerExp</code> rejection loop</td>
                 <td>Klein sequential GPV over <code>Q36</code> unit upper-triangular <code>U</code> + FACCT power-of-two scaled fixed <strong><code>F(8) = 21</code>-draw branchless batch</strong> per coordinate (<code>P(batch miss) ≤ 2⁻³³·⁴</code>)</td>
-                <td>Constant-time signing verified under Valgrind <code>ctgrind</code>; <code>O(p²)</code> matrix-vector back-substitution trades signing speed for subfield immunity; <code>Q36</code> Rényi closeness open for review</td>
+                <td>Constant-time signing verified under Valgrind <code>ctgrind</code> + <code>dudect</code>; empirically validated over <code>240,000</code> draws (<code>χ²</code>, KL, Rényi <code>α ∈ {2, 8, ∞}</code>); analytical multi-signature <code>Q36</code> Rényi proof open for review</td>
               </tr>
               <tr>
                 <td>Salt width &amp; context framing</td>
@@ -1414,10 +1417,10 @@ footer.site-footer {
                 <td><code>+56</code> bits of salt collision margin; pure mode only (pre-hash mode not yet wired)</td>
               </tr>
               <tr>
-                <td>Core-SVP (same model)</td>
+                <td>Core-SVP, <code>d4f</code> &amp; fatigue margins</td>
                 <td>512: NTRU KR <code>141.0 / 128.0</code> · Ring-SIS <code>121.5 / 110.2</code><br>1024: NTRU KR <code>284.7 / 258.4</code> · Ring-SIS <code>279.2 / 253.3</code> (classical / quantum)</td>
-                <td><code>L521</code>: KR <strong><code>239.4 / 217.3</code></strong> (<code>β=820</code>) · MSIS <strong><code>147.5 / 133.8</code></strong> (<code>β=505</code>, <code>ℓ₂/q = 0.246 &lt; 1</code>)<br><code>F1597</code>: KR <strong><code>542.2 / 492.1</code></strong> (<code>β=1857</code>) · RSIS <strong><code>375.2 / 340.5</code></strong> (<code>β=1285</code>, <code>ℓ₂/q = 0.850 &lt; 1</code>)</td>
-                <td><code>L521</code> gains <code>+98.4 / +26.0</code> classical bits over FN-DSA-512; <code>F1597</code> gains <code>+257.5 / +96.0</code> classical bits over FN-DSA-1024 (clearing <code>304</code>b quantum on both axes)</td>
+                <td><code>L521</code>: KR <strong><code>239.4 / 217.3</code></strong> (<code>β=820</code>, Hybrid <code>315.9 / 241.0</code>) · MSIS <strong><code>147.5 / 133.8</code></strong> (<code>β=505</code>, Ducas <code>d4f</code> <code>134.9 / 122.5</code>) · <strong><code>22.4×</code></strong> below overstretched-NTRU fatigue (<code>15,359 ≪ 343,443</code>)<br><code>F1597</code>: KR <strong><code>542.2 / 492.1</code></strong> (<code>β=1857</code>, Hybrid <code>664.3 / 510.1</code>) · RSIS <strong><code>375.2 / 340.5</code></strong> (<code>β=1285</code>, Ducas <code>d4f</code> <code>350.2 / 317.9</code>) · <strong><code>30.9×</code></strong> below fatigue (<code>65,521 ≪ 2,026,879</code>)</td>
+                <td><code>L521</code> gains <code>+98.4 / +26.0</code> classical bits over FN-DSA-512; <code>F1597</code> clears <code>304</code>b quantum even after Ducas <code>d4f</code> subtraction (<code>317.9</code>b), and both sit far outside the Kirchner–Fouque / Ducas–van Woerden dense-sublattice fatigue regime</td>
               </tr>
               <tr>
                 <td>Wire sizes (<code>pk / sk / sig</code>)</td>
@@ -1426,10 +1429,10 @@ footer.site-footer {
                 <td>Fixed-length Golomb-Rice signatures (<code>gr_k = 6 / 9</code>) at <code>1.78× / 1.91×</code> FN-DSA wire size (still <code>2.7×</code> smaller than φDSA); compact <code>84 / 85 B</code> seed-mode <code>sk</code></td>
               </tr>
               <tr>
-                <td>Oracle agility &amp; adversarial gates</td>
+                <td>Oracle agility, fault &amp; adversarial gates</td>
                 <td>Fixed <code>SHAKE-256</code>; Golomb-Rice canonical check</td>
-                <td>Key-bound <code>KemOracle</code> ID (<code>NtruDsaRole</code> domains <code>49..64</code>) or standalone <code>SHAKE-256</code>; <code>ctgrind</code>-clean <code>sign</code> &amp; expanded <code>deserialize_sk</code>; rejects Golomb-Rice <code>-0</code>, non-zero pad bits, <code>unary &gt; 31</code>, <code>pk ≥ q</code>, broken determinant syzygy, mismatched <code>pk</code></td>
-                <td>Branchless Karatsuba verifies exact determinant syzygy (<code>m₀G₀+m₁F₁+m₂F₂ = 15,359</code> or <code>fG−gF = 65,521</code>) on expanded <code>sk</code> import and <code>F_top·h ≡ g mod q</code> before signing</td>
+                <td>Key-bound <code>KemOracle</code> ID (<code>NtruDsaRole</code> domains <code>49..64, 89..96</code> across IDs <code>0x01–0x06</code>) or standalone <code>SHAKE-256</code>; runtime <strong>verify-before-release fault self-check</strong>; <code>ctgrind</code>-clean <code>sign</code> &amp; expanded <code>deserialize_sk</code>; rejects Golomb-Rice <code>-0</code>, non-zero pad bits, <code>unary &gt; 15</code>, <code>pk ≥ q</code>, broken determinant syzygy, mismatched <code>pk</code></td>
+                <td>Branchless Karatsuba verifies exact determinant syzygy (<code>m₀G₀+m₁F₁+m₂F₂ = 15,359</code> or <code>fG−gF = 65,521</code>) on expanded <code>sk</code> import and <code>F_top·h ≡ g mod q</code> before signing; signing glitches abort prior to release</td>
               </tr>
             </tbody>
           </table>
@@ -1481,8 +1484,9 @@ footer.site-footer {
       The ring is the Galois-maximal Fibonacci prime trinomial <code>Z₇₄₅₇[x] / (x²³³ − x − 1)</code>
       (<code>p = F(13) = 233</code>, <code>Gal = S₂₃₃</code>, zero proper subfields), where <code>q = 7,457</code>
       is <strong>proven inert</strong> (Rabin Frobenius witness) so <code>R_q ≅ F_{7457^{233}}</code> is a single
-      finite field with zero proper ideals. Vectors hold <code>k = L(4) = 7</code> polynomials, giving
-      <code>7 × 233 = 1,631</code> secret coefficients
+      finite field with zero proper ideals. Module rank <code>k = L(4) = 7</code> across
+      <code>cols = F(3) = 2</code> LWE columns gives <code>7 × 233 = 1,631</code> secret coefficients per column
+      and carries a native <strong><code>76</code>-byte (<code>L(9) = 608</code>-bit)</strong> message and session key
       (<code>params.hpp PHI_KEM_Q2{233, 7, 7457, 2, 3, "phi-KEM-304"}</code>).
     </p>
 
@@ -1490,39 +1494,42 @@ footer.site-footer {
       <div class="spec-card">
         <h3>Key generation</h3>
         <div class="code-block">A ← expand_13bit(ρ)  <span class="c-dim">7×7 uniform polys &lt; 7457</span>
-<span class="c-sec">s, e ← CBD(η = 2)</span>    <span class="c-dim">small, secret (−2..+2)</span>
-<span class="c-pub">b = A·s + e</span>          pk = ID ‖ (ρ, b)</div>
-        <div class="card-foot">woven_kem.cpp, kem_fo.cpp · 2,730 B pk wire</div>
+<span class="c-sec">S, E ← CBD(η = 2)</span>    <span class="c-dim">7×2 secret &amp; error (−2..+2)</span>
+<span class="c-pub">B = A·S + E</span>          pk = ID ‖ (ρ, B)</div>
+        <div class="card-foot">woven_kem.cpp, kem_fo.cpp · 5,383 B pk wire (5,382 B lattice)</div>
       </div>
 
       <div class="spec-card">
         <h3>Encapsulation</h3>
-        <div class="code-block"><span class="c-sec">r, e₂, e₃ ← CBD(2)</span>   coins = G(m, H(pk))
+        <div class="code-block"><span class="c-sec">r, e₂, e₃ ← CBD(2)</span>   coins = G(m₇₆, H(pk))
 <span class="c-pub">u = Aᵀ·r + e₂</span>
-<span class="c-pub">v = bᵀ·r + e₃ + Encode_E8(m)</span>
-compress u to mod 1597, v to mod 89</div>
-        <div class="card-foot">G, H and the KDF are the key's oracle, role Fo · 2,451 B ct</div>
+<span class="c-pub">(v, v₁) = Bᵀ·r + e₃ + Encode_E8_Stride28(m₇₆)</span>
+compress u to mod 1597, (v, v₁) to mod 89</div>
+        <div class="card-foot">G, H and the KDF are the key's oracle, role Fo · 2,655 B ct · 76 B K</div>
       </div>
 
       <div class="spec-card">
         <h3>Decapsulation</h3>
-        <div class="code-block">w = v − sᵀ·u   <span class="c-dim">(Karatsuba int64 + trinom fold)</span>
-  = Encode_E8(m) + (eᵀr − sᵀe₂ + e₃)
-m′ = E₈ Gosset decode(w) <span class="c-dim">(WHT + Wagner)</span>
+        <div class="code-block">w = (v, v₁) − Sᵀ·u  <span class="c-dim">(Karatsuba int64 + trinom fold)</span>
+  = Encode_E8_Stride28(m₇₆) + (Eᵀr − Sᵀe₂ + e₃)
+m′ = 56× E₈ Gosset decode(w) <span class="c-dim">(stride-28, WHT + Wagner)</span>
 re-encrypt, compare in constant time,
-pick K or the rejection key</div>
-        <div class="card-foot">oracle from key ID byte · s explicit_bzero-wiped · ctgrind-clean</div>
+pick 76 B K or the 76 B rejection key</div>
+        <div class="card-foot">oracle from key ID byte · S explicit_bzero-wiped · ctgrind + dudect clean</div>
       </div>
 
       <div class="callout c-lattice" style="margin:0;">
-        <strong>Where the hardness is.</strong> An attacker sees <code>A</code> and <code>b = A·s + e</code>
-        over <code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code>. Recovering <code>s</code>, or telling <code>b</code> from
+        <strong>Where the hardness is.</strong> An attacker sees <code>A</code> and <code>B = A·S + E ∈ R_q^{7×2}</code>
+        over <code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code>. Recovering a column of <code>S</code>, or telling <code>B</code> from
         random, is prime-trinomial Module-LWE. The primal attack needs BKZ block size <code>β = 1359</code>
-        (<code>m = 1343</code>): <strong>396.8 bits classical, 360.1 bits quantum</strong> under core-SVP.
+        (<code>m = 1343</code>): <strong>396.8 bits classical, 360.1 bits quantum</strong> under core-SVP
+        (<strong>354.4 / 321.6</strong> after Ducas asymptotic dimensions-for-free <code>d4f</code>;
+        <strong>459.9 / 364.4</strong> under Wunderer Hybrid BDD+MITM).
         The dual attack scores <strong>379.6 and 344.5</strong> (<code>β = 1300</code>;
         <code>phi-lattice SPEC §2, §11</code>). The FO transform lifts this to chosen-ciphertext security
-        with its hash modelled as a random oracle (<strong>φSHAKE-W by default</strong>, or XORed with
-        Keccak / SHA-512 under IDs <code>0x02</code> to <code>0x04</code>; see <a href="#oracle-ids">Oracle IDs</a>).
+        with its hash modelled as a random oracle (<strong>φSHAKE-W by default</strong>, standard-hash combiners
+        under <code>0x02</code>–<code>0x04</code>, <code>φHash-XOF</code> under <code>0x05</code>, or dual-field
+        <code>φHash-XOF ⊕ φSHAKE-W</code> under <code>0x06</code>; see <a href="#oracle-ids">Oracle IDs</a>).
       </div>
     </div>
 
@@ -1534,41 +1541,44 @@ pick K or the rejection key</div>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Module-LWE lattice, core-SVP</strong></td>
-            <td><code>primal 396.8 classical / 360.1 quantum</code><br><code>dual 379.6 / 344.5</code></td>
-            <td>Recovering the key or a message offline. Sized above the 304-bit bar on purpose, as margin against better lattice reduction</td>
+            <td><strong>Module-LWE lattice, core-SVP &amp; <code>d4f</code></strong></td>
+            <td><code>primal 396.8 classical / 360.1 quantum</code><br><code>dual 379.6 / 344.5 · Ducas d4f 354.4 / 321.6</code></td>
+            <td>Recovering the key or a message offline. Sized above the 304-bit quantum bar even after asymptotic dimensions-for-free subtraction</td>
           </tr>
           <tr>
             <td><strong>Decryption failure rate δ</strong></td>
-            <td><code>≤ 2⁻¹⁸⁴·⁷ compressed (2p-term fold)</code><br><code>2⁻³⁷⁵·⁶ uncompressed</code></td>
-            <td>Failure-finding in the classical random-oracle model scales as <code>(q_G + q_H + q_D)·δ</code>, so this axis caps near 184.7 bits. ML-KEM-1024 has <code>δ ≈ 2⁻¹⁷⁴·⁸</code></td>
+            <td><code>≤ 2⁻¹⁸³·⁵ compressed (56 stride-28 E₈ blocks)</code><br><code>2⁻³⁷⁴·⁴ uncompressed</code></td>
+            <td>Failure-finding in the classical random-oracle model scales as <code>(q_G + q_H + q_D)·δ</code>, so this axis caps near 183.5 bits. ML-KEM-1024 has <code>δ ≈ 2⁻¹⁷⁴·⁸</code></td>
           </tr>
           <tr>
             <td><strong>Random-oracle capacity</strong></td>
             <td><code>308 bits</code><br><code>256 bits</code> if S512X is the only ideal half</td>
-            <td>Generic attacks on the oracle itself (φSHAKE-W and KP616 both have 616-bit capacity)</td>
+            <td>Generic attacks on the oracle itself (φSHAKE-W, KP616, and φHash-XOF all have 616-bit capacity)</td>
           </tr>
           <tr>
             <td><strong>Shared secret K</strong></td>
-            <td><code>32 bytes</code><br><code>256 classical / 128 Grover</code></td>
-            <td>Guessing the session key</td>
+            <td><code>76 bytes (L(9))</code><br><code>608 classical / 304 Grover</code></td>
+            <td>Guessing the session key (upgraded from 32 B / 128 Grover to match <code>φHash q=2</code> across <code>φKEM</code>, <code>Hybrid-KEM</code>, and <code>φAKE</code>)</td>
           </tr>
           <tr>
-            <td><strong>Keygen seed</strong></td>
-            <td><code>76 bytes</code><br><code>608 classical / 304 Grover</code></td>
-            <td>Guessing the seed a key was derived from</td>
+            <td><strong>Keygen seed &amp; message m</strong></td>
+            <td><code>76 bytes (L(9))</code><br><code>608 classical / 304 Grover</code></td>
+            <td>Guessing the keygen seed or the encapsulated message preimage</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout c-warn">
-      <strong>304 is a sizing bar, not a claim.</strong> The name <code>φ-KEM-304</code> records the suite's
-      tier <code>q = 2</code> lattice-sizing bar, a 304-bit quantum core-SVP floor (`N = 1,631`). It is
-      <strong>not</strong> a 304-bit end-to-end IND-CCA2 claim. Each axis above is stated on its own, and the
-      smallest ones are the failure rate and the width of <code>K</code>. The square-root term
-      <code>O(q_G·√δ)</code> in generic quantum-random-oracle reductions is looseness in the proof, not a
-      known attack.
+      <strong>304 is the lattice and session-key Grover bar, not an end-to-end CCA claim.</strong> The name
+      <code>φ-KEM-304</code> records the suite's tier <code>q = 2</code> sizing bar: a 304-bit quantum core-SVP
+      floor (<code>N = 1,631</code>) paired with a native <strong>76-byte (<code>608</code> classical /
+      <code>304</code> Grover)</strong> shared secret <code>K</code> and message <code>m</code>. Upgrading
+      <code>K</code> from 32 B to 76 B eliminated the former 128-bit Grover session-key bottleneck, leaving two
+      non-lattice bounds that are stated plainly on their own: the classical ROM <code>FO^⊥</code> failure-finding
+      term (<code>~183.5</code> bits from <code>δ ≤ 2⁻¹⁸³·⁵</code>; the square-root <code>O(q_G·√δ)</code> factor
+      in generic quantum-random-oracle reductions is proof looseness, not a known attack) and generic sponge RO
+      capacity (<code>308</code> bits, or <code>256</code> bits when <code>S512X</code> is the sole ideal half).
     </div>
 
     <div class="split-2">
@@ -1624,14 +1634,14 @@ pick K or the rejection key</div>
             <tr><th>Parameter</th><th>Value</th><th>Role</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>p · k</code></td><td><code>233 · 7 = 1,631</code></td><td>Fibonacci prime degree × Lucas module rank; main security lever</td></tr>
+            <tr><td><code>p · k · cols</code></td><td><code>233 · 7 · 2</code> (<code>N = 1,631</code>/col)</td><td>Fibonacci prime degree × Lucas module rank × <code>F(3)=2</code> LWE columns</td></tr>
             <tr><td><code>q</code></td><td><code>7,457</code> (inert)</td><td><code>x²³³ − x − 1</code> is irreducible mod <code>7,457</code> (<code>R_q ≅ F_{7457^{233}}</code>, zero proper ideals)</td></tr>
             <tr><td><code>η</code></td><td><code>2</code></td><td><code>CBD(2)</code> noise width (<code>σ = 1.0</code>)</td></tr>
-            <tr><td>ct moduli</td><td><code>1597, 89</code></td><td><code>u</code> packed at 11 bits (<code>F(17)</code>) and <code>v</code> at 7 bits (<code>F(11)</code>) per coefficient</td></tr>
-            <tr><td><code>E₈</code> Gosset</td><td><code>8 coeffs → 11 bits</code></td><td>Load-bearing correctness. Uncoded 1b/coord cannot fit 256b in 233 coords, and uncoded 2b/coord <code>4</code>-ASK fails at <code>δ = 2⁻⁴⁴·²</code>; <code>E₈</code> achieves <code>δ ≤ 2⁻¹⁸⁴·⁷</code> across <code>192 ≤ 233</code> coords</td></tr>
+            <tr><td>ct moduli</td><td><code>1597, 89</code></td><td><code>u</code> packed at 11 bits (<code>F(17)</code>) and <code>(v, v₁)</code> at 7 bits (<code>F(11)</code>) per coefficient</td></tr>
+            <tr><td><code>E₈</code> Gosset</td><td><code>56 stride-28 blocks (8 → 11b)</code></td><td>Load-bearing correctness &amp; decorrelation. Uncoded 2b/coord <code>4</code>-ASK fails at <code>δ = 2⁻⁴³·⁰</code>; stride-28 <code>E₈</code> guarantees zero intra-block trinomial covariance and achieves <code>δ ≤ 2⁻¹⁸³·⁵</code> across <code>448 ≤ 466</code> coords</td></tr>
             <tr><td>FO transform</td><td>implicit rejection</td><td>Lifts CPA hardness to CCA; needs the key's oracle to act as a random oracle</td></tr>
-            <tr><td>Wire</td><td><code>pk 2729 · sk 5490 · ct 2451 · K 32</code></td><td>Through <code>phi::pqc</code>, <code>pk</code> and <code>sk</code> gain a leading oracle ID byte (<code>2730, 5491</code>); an unknown ID is refused before any work. The ciphertext is 1.56× ML-KEM-1024's</td></tr>
-            <tr><td>Division</td><td><code>0 div / idiv</code></td><td>No hardware division instruction in any lattice crypto object file, enforced on every test run. The 36-bit Barrett quantizers for <code>7457</code>, <code>1597</code> and <code>89</code> are proven exact for every residue at compile time</td></tr>
+            <tr><td>Wire</td><td><code>pk 5382 · sk 10840 · ct 2655 · K 76</code></td><td>Through <code>phi::pqc</code>, <code>pk</code> and <code>sk</code> gain a leading oracle ID byte (<code>5383, 10841</code>); an unknown ID is refused before any work. <code>ct</code> is <code>1.69×</code> ML-KEM-1024's while delivering a <code>76 B</code> session key</td></tr>
+            <tr><td>Division</td><td><code>0 div / idiv</code></td><td>No hardware division instruction in any lattice crypto object file, enforced on every test run. The 40-bit Barrett quantizers for <code>7457</code>, <code>1597</code> and <code>89</code> are proven exact for every residue at compile time</td></tr>
           </tbody>
         </table>
       </div>
@@ -1671,7 +1681,7 @@ y  ← SHAKE(ρ″),  ‖y‖∞ ≤ 2²¹
 <span class="c-ora">c  ← O_Ball(c̃)</span>            <span class="c-dim">47 × ±1, 21 × ±2</span>
 <span class="c-pub">z  = y + c·s₁</span>
 restart unless all four gates hold</div>
-        <div class="card-foot">SPEC §7b call map; O = the key's oracle, domains 25..48 · 2,687 B c̃ input</div>
+        <div class="card-foot">SPEC §7b call map; O = the key's oracle, domains 25..48, 77..88 · verify-before-release self-check</div>
       </div>
 
       <div class="spec-card" style="grid-column: 1 / -1;">
@@ -1772,7 +1782,7 @@ restart unless all four gates hold</div>
 <span class="c-ora">c ← O_HashToPoint(r, tr, frame)</span> <span class="c-dim">0x00 ‖ |ctx| ‖ ctx ‖ M</span>
 <span class="c-sec">(s₁, s₂) ← KleinGPV_Q36(c, U)</span>  <span class="c-dim">FACCT F(8)=21 samplerZ</span>
 accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
-        <div class="card-foot">O = key's oracle (NtruDsaRole domains 49..64) · ctgrind-clean sign</div>
+        <div class="card-foot">O = key's oracle (NtruDsaRole domains 49..64, 89..96) · verify-before-release · ctgrind-clean</div>
       </div>
     </div>
 
@@ -1786,13 +1796,13 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
             <td><strong>φNTRU-DSA-L521</strong><br><span class="prim-ref"><code>tier = 13</code> · ModFalcon <code>d = 2</code></span></td>
             <td><code>p = L(13) = 521</code>, inert <code>q = 15,359</code><br><code>β² = 14,298,569</code> (<code>ℓ₂/q = 0.246 &lt; 1</code>)</td>
             <td><code>pk 1,825 B</code> (<code>1,826</code> with ID)<br><code>seed-sk 84 B / exp-sk 9,416 B</code> (<code>+1 B</code> ID)<br><code>sig 1,184 B</code></td>
-            <td>ModFalcon KR: <code>239.4 / 217.3</code> (<code>β=820</code>)<br>Module-SIS forgery: <code>147.5 / 133.8</code> (<code>β=505</code>)</td>
+            <td>ModFalcon KR: <code>239.4 / 217.3</code> (<code>β=820</code>)<br>Module-SIS forgery: <code>147.5 / 133.8</code> (<code>β=505</code>, <code>d4f 134.9 / 122.5</code>)<br>Fatigue margin: <code>22.4×</code> below <code>q_fatigue</code></td>
           </tr>
           <tr>
             <td><strong>φNTRU-DSA-F1597</strong><br><span class="prim-ref"><code>tier = 17</code> · Rank-1 NTRU <code>d = 1</code></span></td>
             <td><code>p = F(17) = 1,597</code>, <code>q = 65,521</code><br><code>β² = 3,098,420,871</code> (<code>ℓ₂/q = 0.850 &lt; 1</code>)</td>
             <td><code>pk 3,195 B</code> (<code>3,196</code> with ID)<br><code>seed-sk 84 B / exp-sk 12,814 B</code> (<code>+1 B</code> ID)<br><code>sig 2,448 B</code></td>
-            <td>NTRU key-recovery: <code>542.2 / 492.1</code> (<code>β=1857</code>)<br>Ring-SIS forgery: <code>375.2 / 340.5</code> (<code>β=1285</code>)</td>
+            <td>NTRU key-recovery: <code>542.2 / 492.1</code> (<code>β=1857</code>)<br>Ring-SIS forgery: <code>375.2 / 340.5</code> (<code>β=1285</code>, <code>d4f 350.2 / 317.9</code>)<br>Fatigue margin: <code>30.9×</code> below <code>q_fatigue</code></td>
           </tr>
         </tbody>
       </table>
@@ -1807,12 +1817,15 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
       Two engineering caveats are stated plainly in <code>docs/SECURITY.md</code>: (1) while
       <code>ntru_dsa::sign</code> and expanded <code>deserialize_sk</code> (including branchless Karatsuba
       verification of the exact determinant syzygy and <code>F_top·h ≡ g mod q</code>) are
-      <code>ctgrind</code>-verified clean on x86-64, <code>ntru_dsa::keygen</code> (and seed-mode
+      <code>ctgrind</code> + <code>dudect</code> verified clean on x86-64 and protected by a runtime
+      verify-before-release fault self-check, <code>ntru_dsa::keygen</code> (and seed-mode
       <code>deserialize_sk</code>) executes variable-time 60-bit Montgomery CRT, Binary-XGCD, and 128-bit
       <code>Q24</code> Babai reduction and should run offline or deploy expanded secret keys; (2) pure mode
-      (<code>0x00 ‖ |ctx| ‖ ctx ‖ M</code>) is implemented, pre-hash mode is not yet wired, and formal Rényi
-      divergence bounds for the <code>Q36</code> Klein GPV + FACCT <code>BerExp</code> sampler remain open for
-      external review.
+      (<code>0x00 ‖ |ctx| ‖ ctx ‖ M</code>) is implemented, pre-hash mode is not yet wired, and while
+      <code>test_statistical_distributions.cpp</code> validates empirical <code>χ²</code>, KL, and Rényi
+      (<code>α ∈ {2, 8, ∞}</code>) closeness across <code>240,000</code> <code>sampler_z_q36</code> draws,
+      an analytical multi-signature Rényi proof for the <code>Q36</code> Klein GPV + FACCT <code>BerExp</code>
+      sampler remains open for external review.
     </div>
   </section>
 
@@ -2090,13 +2103,14 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
 
   <!-- ══════════════ 8. ORACLE IDs ══════════════ -->
   <section class="hm-sec" id="oracle-ids">
-    <h2>Oracle IDs</h2>
+    <h2>Oracle IDs (0x01–0x06)</h2>
     <p class="sec-intro">
       Every φKEM, φDSA, and φNTRU-DSA key names its oracle in its first byte. Sign, verify, encapsulation and
       decapsulation take the oracle only from the key, and an unknown ID is refused before any
-      work. Each <code>(ID, role)</code> pair has its own domain: <code>1</code> to <code>24</code> for
-      key exchange, <code>25</code> to <code>48</code> for φDSA, and <code>49</code> to <code>64</code> for
-      φNTRU-DSA (<code>Seed</code>, <code>Nonce</code>, <code>HashToPoint</code>, <code>Sampler</code>) — all 64 distinct.
+      work. Each <code>(ID, role)</code> pair has its own domain across <strong>96 pairwise-distinct domains</strong>:
+      <code>1..24, 65..76</code> for key exchange (<code>KemRole</code>), <code>25..48, 77..88</code> for φDSA
+      (<code>DsaRole</code>), and <code>49..64, 89..96</code> for φNTRU-DSA
+      (<code>Seed</code>, <code>Nonce</code>, <code>HashToPoint</code>, <code>Sampler</code>).
     </p>
 
     <div class="table-wrap">
@@ -2115,52 +2129,68 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
             <td><code>0x01</code></td>
             <td>φSHAKE-W <span class="badge-def">default</span></td>
             <td>φSHAKE-W holds</td>
-            <td class="num">894</td>
-            <td class="num">2,034</td>
+            <td class="num">1,083</td>
+            <td class="num">2,195</td>
           </tr>
           <tr>
             <td><code>0x02</code></td>
             <td>φSHAKE-W ⊕ KP616 (Keccak-p[1600])</td>
             <td>either half holds</td>
-            <td class="num">1,056</td>
-            <td class="num">2,097</td>
+            <td class="num">1,363</td>
+            <td class="num">2,195</td>
           </tr>
           <tr>
             <td><code>0x03</code></td>
             <td>φSHAKE-W ⊕ S512X (SHA-512 MGF1)</td>
             <td>either half holds</td>
-            <td class="num">1,096</td>
-            <td class="num">2,258</td>
+            <td class="num">1,431</td>
+            <td class="num">2,170</td>
           </tr>
           <tr>
             <td><code>0x04</code></td>
             <td>all three (φSHAKE-W ⊕ KP616 ⊕ S512X)</td>
             <td>any one half holds</td>
-            <td class="num">1,252</td>
-            <td class="num">2,266</td>
+            <td class="num">1,458</td>
+            <td class="num">2,349</td>
+          </tr>
+          <tr>
+            <td><code>0x05</code></td>
+            <td>φHash-XOF (<code>0x50 ‖ q ‖ domain ‖ in</code> over <code>PhiXof</code>)</td>
+            <td>φHash holds</td>
+            <td class="num">1,060</td>
+            <td class="num">2,171</td>
+          </tr>
+          <tr>
+            <td><code>0x06</code></td>
+            <td>φHash-XOF ⊕ φSHAKE-W (dual-field <code>GF(2⁸) ⊕ GF(2⁷)</code>)</td>
+            <td>either suite sponge holds</td>
+            <td class="num">1,596</td>
+            <td class="num">2,825</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="diagram-cap" style="margin-top:10px;">
       Timings measured on an AMD Ryzen 9 5900XT with AVX2 (<code>phi_bench_kem</code> /
-      <code>phi_bench_dsa</code> over prime-trinomial <code>R₂₃₃</code>; φKEM encaps / decaps measure
-      <code>183 / 216 µs</code> on default <code>0x01</code> and <code>212 / 244 µs</code> on
-      <code>0x04</code>, and φDSA warm verify measures <code>112 µs</code> on <code>0x01</code>). For
-      comparison, φDSA on plain SHAKE-256 signs in <code>1,407 µs</code> mean (<code>1,108 µs</code> median)
-      and warm-verifies in <code>74 µs</code>. <code>φNTRU-DSA</code> uses the same four IDs across domains
-      <code>49..64</code>.
+      <code>phi_bench_dsa</code> over prime-trinomial <code>R₂₃₃</code>, including 2-column <code>76 B</code>
+      <code>φ-KEM-304</code> and verify-before-release signing self-checks; φKEM encaps / decaps measure
+      <code>209 / 274 µs</code> on default <code>0x01</code>, <code>224 / 259 µs</code> on <code>0x05</code>,
+      and <code>268 / 321 µs</code> on <code>0x06</code>, and φDSA warm verify measures <code>114–158 µs</code>).
+      For comparison, φDSA on plain SHAKE-256 signs in <code>1,503 µs</code> mean (<code>1,019 µs</code> median)
+      and warm-verifies in <code>73 µs</code>. <code>φNTRU-DSA</code> uses the same six IDs across domains
+      <code>49..64, 89..96</code>.
     </p>
 
     <div class="callout c-warn">
-      <strong>Status of the combiner argument.</strong> For IDs <code>0x02</code> to <code>0x04</code> the
-      "holds if" column is a proof sketch that has not been independently checked (<code>SPEC §7d</code>). It
-      covers single-stage games only; general multi-stage indifferentiability of an XOR of hashes is not
-      claimed. The SPEC states one gap outright: φSHAKE-W's affine map and round constants are derived from
-      SHAKE-256, which runs <code>Keccak-f[1600]</code>. So when Keccak is taken as the ideal half, under IDs
-      <code>0x02</code> and <code>0x04</code>, the premise that the other half never touches the ideal
-      primitive does not literally hold. Closing it needs either the published tables treated as fixed
-      constants or a multi-domain sponge argument. For the calls keyed with a shared secret (φDSA's seed split
+      <strong>Status of the combiner argument.</strong> For IDs <code>0x02</code>–<code>0x04</code> and
+      <code>0x06</code> the "holds if" column is a proof sketch that has not been independently checked
+      (<code>SPEC §7d</code>). It covers single-stage games only; general multi-stage indifferentiability of an
+      XOR of hashes is not claimed. Under IDs <code>0x02</code> and <code>0x04</code>, φSHAKE-W's affine map and
+      round constants are derived offline from SHAKE-256 (<code>Keccak-f[1600]</code>), so treating Keccak as
+      the ideal half needs either the published tables treated as fixed constants or a multi-domain sponge
+      argument (whereas <code>0x06</code> XORs <code>GF(2⁸)</code> φHash with <code>GF(2⁷)</code> φSHAKE-W, whose
+      constant derivations share zero primitive calls, though both follow the wide-trail SPN paradigm). For the
+      calls keyed with a shared secret (φDSA's seed split
       and <code>ρ″</code>, φNTRU-DSA's <code>Seed</code>, <code>Nonce</code> and <code>Sampler</code>, and
       φAKE's KDF and MAC), standard-model PRF security is not claimed, and lifting the argument to the
       quantum random-oracle model is open.
@@ -2201,27 +2231,31 @@ AddRoundKey</div>
 
       <div class="spec-card">
         <h3>φSign, dual-mode: stateless φSLH-DSA &amp; stateful</h3>
-        <div class="code-block">Stateless (FIPS-205): 13 layers × height 5 = 2⁶⁵
-  FORS+C height 8 · magic 0x53 · const keypair
-  sigs: 40,021 / 103,036 / 265,907 B (q = 0..2)
+        <div class="code-block">Stateless (FIPS-205):  8 layers × height 8 = 2⁶⁴
+  w=32 · {29,34,47} B nodes · FORS+C h=9 · magic 0x53
+  sigs: 20,977 / 28,476 / 57,126 B (q = 0..2)
 Stateful (compact):    3 layers × height 7 = 2²¹
-  FORS+C height 7 · monotonic counter + persist
+  w=8 · {29,47,76} B nodes · FORS+C h=7 · persist hook
   sigs: 15,131 / 39,173 / 101,558 B (q = 0..2)</div>
         <p style="margin-top:12px;">
-          No algebra at all. Both modes use checksum-free <code>φ-WOTS+C</code> (<code>w = 8</code>) and
-          <code>FORS+C</code> (<code>33 / 54 / 88</code> transmitted trees) over <code>φHash</code> in
-          <code>HashDomain::Sign</code>, and both verify clean under Valgrind <code>ctgrind</code>
-          (<code>phictgrind_sign</code>, 0 errors). Stateless <code>φSLH-DSA</code> signs with an immutable
-          <code>const StatelessKeypair</code>, hedged <code>opt_rand</code>, and FIPS-205 context framing
-          (<code>|ctx| ≤ 255</code>); <code>verify_dual</code> enforces explicit mode separation.
+          No algebra at all. Both modes use checksum-free <code>φ-WOTS+C</code> and <code>FORS+C</code> over
+          <code>φHash</code> in <code>HashDomain::Sign</code>, and both verify clean under Valgrind
+          <code>ctgrind</code> (<code>phictgrind_sign</code>, 0 errors). Stateless <code>φSLH-DSA</code>
+          compacts signatures by <code>4.65×</code> at <code>q = 2</code> using <code>w = 32</code> (5-bit
+          digits), an <code>8×8</code> hypertree, and capacity-matched internal nodes (<code>{29, 34, 47} B</code>)
+          while preserving <code>L(q+7)</code> external keys, an immutable <code>const StatelessKeypair</code>,
+          hedged <code>opt_rand</code>, and FIPS-205 context framing (<code>|ctx| ≤ 255</code>);
+          <code>verify_dual</code> enforces explicit mode separation.
         </p>
         <p>
           <strong>Why keep stateful mode with FORS+C.</strong> Single-instance signers with durable
-          counter storage (reserve-then-sign hook) can opt into <code>SignMode::Stateful</code> for 2.6×
-          smaller signatures while retaining <code>FORS+C</code> as a rollback safety net; replicated or
-          snapshot-restored deployments SHOULD use <code>SignMode::Stateless</code> or <code>StatelessHybridSig</code> (<code>SPEC §7.1</code>).
+          counter storage (reserve-then-sign hook, verified against power-loss and 8-thread fault storms in
+          <code>phisign_fault_persistence</code>) can opt into <code>SignMode::Stateful</code> for cached
+          single-subtree signing speed (and <code>28%</code> smaller signatures at <code>q = 0</code>) while
+          retaining <code>FORS+C</code> as a rollback safety net; general deployments SHOULD use compacted
+          <code>SignMode::Stateless</code> or <code>StatelessHybridSig</code> (<code>SPEC §7.1</code>).
         </p>
-        <div class="card-foot">phi_sign_core.hpp · zero lattice assumptions · ctgrind-clean</div>
+        <div class="card-foot">phi_sign_core.hpp · zero lattice assumptions · ctgrind + crash-fault verified</div>
       </div>
     </div>
 
@@ -2247,13 +2281,15 @@ Stateful (compact):    3 layers × height 7 = 2²¹
       </table>
     </div>
     <p class="diagram-cap" style="margin-top:10px;">
-      <strong>ΘCB3 related-tweakey check (<code>verify_adversarial_bounds.py</code>).</strong> Automated
+      <strong>ΘCB3 related-tweakey &amp; dense multi-byte TPRP checks (<code>verify_adversarial_bounds.py</code>, <code>verify_reduced_round_attacks.py</code>).</strong> Automated
       <code>GF(2⁸)</code> tweak-expansion + 2D Cauchy MDS verification certifies <code>≥ 151</code> active
       S-boxes (<code>p ≤ 2⁻⁹⁰⁶</code>) for single-nonce AEAD block-tweak differentials
       (<code>1 ≤ wt(ΔT) ≤ 8</code>), <code>≥ 114</code> (<code>p ≤ 2⁻⁶⁸⁴</code>) for moderate chosen-nonce
       tweaks (<code>w ≤ 159</code>), global <code>u = 1 → u′ ≥ 233 / 273</code> post-cancellation weight,
-      and <code>≥ 132</code> (<code>p ≤ 2⁻⁷⁹²</code>) on the unique <code>α = 131</code> (<code>α²⁹ = 2</code>)
-      Rank-1 eigenray. Full unrestricted dense multi-byte TPRP analysis remains in external review scope below.
+      <code>≥ 132</code> (<code>p ≤ 2⁻⁷⁹²</code>) on the unique <code>α = 131 = 0x83</code> (<code>α²⁹ = 2</code>)
+      Rank-1 eigenray, and unrestricted dense multi-byte TPRP active-S-box lower bounds across all
+      <code>2 ≤ k ≤ 29</code> active tweak bytes (100% avalanche saturation on the real 13-round cipher).
+      Formal beyond-birthday TPRP security proofs remain in external review scope below.
     </p>
   </section>
 
@@ -2284,14 +2320,14 @@ Stateful (compact):    3 layers × height 7 = 2²¹
           <tr><td><code>L(q+7) = 29, 47, 76, 123 B</code></td><td>φHash tiers</td><td>Output length per tier <code>q</code></td></tr>
           <tr><td><code>233 = F(13), 7 = L(4)</code></td><td>φKEM, φDSA, LH</td><td>Fibonacci prime trinomial degree <code>x²³³ − x − 1</code> and φKEM Lucas module rank</td></tr>
           <tr><td><code>521 = L(13), 1597 = F(17)</code></td><td>φNTRU-DSA</td><td>Lucas &amp; Fibonacci prime trinomial degrees (<code>L521</code> ModFalcon &amp; <code>F1597</code> NTRU)</td></tr>
-          <tr><td><code>1597 = F(17), 89 = F(11), 11 = L(5)</code></td><td>φKEM</td><td>Ciphertext compression moduli and <code>E₈</code> Gosset bits per 8-coeff block</td></tr>
+          <tr><td><code>1597 = F(17), 89 = F(11), 11 = L(5), 2 = F(3)</code></td><td>φKEM</td><td>Ciphertext compression moduli, <code>E₈</code> Gosset bits per 8-coeff block, and 2-column <code>76 B</code> message carrier</td></tr>
           <tr><td><code>47 = L(8), 21 = F(8), 89 = F(11)</code></td><td>φDSA</td><td>Challenge weights, <code>‖c‖₁</code> and the hint cap <code>ω</code></td></tr>
           <tr><td><code>3 = L(2), 7 = L(4), F(q+9) = 34, 55, 89, 144</code></td><td>φSign (stateful)</td><td>Layers, tree height, FORS trees per tier</td></tr>
-          <tr><td><code>13 = F(7), 5 = F(5), 8 = F(6)</code></td><td>φSLH-DSA (stateless)</td><td>Hypertree layers (13×5 = 65b), FORS+C height (256 leaves)</td></tr>
+          <tr><td><code>8 = F(6), 5 = F(5), {29, 34, 47} = {L(7), F(9), L(8)}</code></td><td>φSLH-DSA (stateless)</td><td><code>8×8</code> hypertree (<code>h=64</code>), <code>log₂ w = 5</code> (<code>w=32</code>), capacity-matched internal node widths</td></tr>
           <tr><td><code>47 = L(8), 21 = F(8), 76 = L(9)</code></td><td>φNTRU-DSA</td><td>Salt width (376b), fixed-batch <code>samplerZ</code> draws, keygen seed</td></tr>
           <tr><td><code>18 = L(6)</code></td><td>AlgHash</td><td>Capacity and digest, in field elements</td></tr>
           <tr><td><code>29 = L(7) = 21 + 7 + 1 bytes</code></td><td>ΘCB3</td><td>Tweak: nonce, block index, domain tag</td></tr>
-          <tr><td><code>76 = L(9) bytes</code></td><td>seeds, <code>c̃</code></td><td>Seed and challenge-hash length</td></tr>
+          <tr><td><code>76 = L(9) bytes</code></td><td><code>K</code>, seeds, <code>c̃</code></td><td><code>φ-KEM-304</code> / <code>Hybrid-KEM</code> / <code>φAKE</code> session key, keygen seeds, and <code>φDSA</code> challenge hash</td></tr>
         </tbody>
       </table>
     </div>
@@ -2338,12 +2374,12 @@ Stateful (compact):    3 layers × height 7 = 2²¹
             <td>Related-key, related-subkey and slide analysis of the key schedule; related-tweakey trails and the tweakable-permutation assumption behind ΘCB3; linear hulls</td>
           </tr>
           <tr>
-            <td class="col-std"><strong>Constant time</strong></td>
-            <td>The NEON path on ARM hardware, browser SIMD paths on each engine, GPU kernels (table-free by construction only), and <code>ntru_dsa::keygen</code> offline variable-time CRT / Binary-XGCD / Babai basis completion (stateful &amp; stateless <code>phi_sign</code> and <code>ntru_dsa::sign</code> / expanded <code>deserialize_sk</code> are <code>ctgrind</code>-verified clean on x86-64)</td>
+            <td class="col-std"><strong>Side-channel &amp; hardware lab</strong></td>
+            <td>Physical oscilloscope power / EM TVLA on target silicon, NEON timing on real ARM hardware, browser SIMD engine lowerings, GPU kernels (table-free by construction only), and <code>ntru_dsa::keygen</code> offline variable-time CRT / Binary-XGCD / Babai basis completion (x86-64 binaries are verified under Valgrind <code>ctgrind</code> and cropped-percentile <code>dudect</code> Welch <em>t</em>-tests)</td>
           </tr>
           <tr>
             <td class="col-lattice"><strong>Lattice</strong></td>
-            <td>Hybrid, decoding, and prime-trinomial / ModFalcon attacks beside primal/dual estimates; cross-check against public <code>lattice-estimator</code>; intra-block trinomial correlation on two-stage <code>E₈</code> Gosset decoding; Rényi divergence of <code>Q36</code> fixed-point <code>φNTRU-DSA</code> Klein GPV + FACCT <code>BerExp</code> vs. ideal continuous Gaussian; pending estimator checks for LH over <code>x²³³ − x − 1</code> (no published figure)</td>
+            <td>Independent cross-check of primal, dual, Ducas <code>d4f</code>, Wunderer Hybrid BDD+MITM, and Overstretched-NTRU margins against public <code>lattice-estimator</code>; analytical multi-signature Rényi divergence proof for <code>Q36</code> fixed-point <code>φNTRU-DSA</code> Klein GPV + FACCT <code>BerExp</code> (complementing the 240,000-draw empirical suite); pending estimator checks for LH over <code>x²³³ − x − 1</code> (no published figure)</td>
           </tr>
         </tbody>
       </table>
@@ -2372,9 +2408,14 @@ Stateful (compact):    3 layers × height 7 = 2²¹
             <td><code>ctest phicrypt_verify_adversarial_bounds</code></td>
           </tr>
           <tr>
+            <td><code>verify_reduced_round_attacks.py</code></td>
+            <td>Automated reduced-round cryptanalysis: higher-order <code>GF(2)</code> cube / division-property degree saturation on <code>φHash</code> &amp; <code>φSHAKE-W</code> (including twist-aligned <code>13×13</code> / <code>16×16</code> super-S-boxes), <code>AlgHash</code> <code>7^r</code> finite-difference degree growth &amp; <code>54×54</code> / <code>18×36</code> CICO Jacobian full rank, and <code>ΘCB3</code> unrestricted dense multi-byte + <code>0x83</code>-eigenray TPRP bounds</td>
+            <td><code>ctest phicrypt_verify_reduced_round</code></td>
+          </tr>
+          <tr>
             <td><code>verify_lattice_security.py</code></td>
-            <td>Estimator calibration against ML-KEM, Rabin Frobenius irreducibility mod <code>7,457</code> &amp; <code>15,359</code>, exact two-stage <code>E₈</code> Gosset failure rate, prime-trinomial MLWE/MSIS estimates, and <code>φNTRU-DSA-L521/F1597</code> ModFalcon / NTRU KR, MSIS / RSIS, &amp; <code>samplerZ</code> batch-miss gates</td>
-            <td><code>ctest philattice_verify_security</code>, labelled <code>slow</code></td>
+            <td>Estimator calibration against ML-KEM, Rabin Frobenius irreducibility mod <code>7,457</code> &amp; <code>15,359</code>, exact 56-block stride-28 <code>E₈</code> Gosset failure rate (<code>≤ 2⁻¹⁸³·⁵</code>), primal/dual core-SVP, Ducas asymptotic <code>d4f</code>, Wunderer Hybrid BDD+MITM, and Ducas–van Woerden Overstretched-NTRU / ModFalcon fatigue margins (<code>22.4×</code>, <code>30.9×</code>)</td>
+            <td><code>ctest philattice_verify_security</code></td>
           </tr>
           <tr>
             <td><code>check_zero_div.cmake</code></td>
@@ -2383,12 +2424,32 @@ Stateful (compact):    3 layers × height 7 = 2²¹
           </tr>
           <tr>
             <td><code>test_ctgrind*.cpp</code></td>
-            <td>Valgrind secret-taint verification across scalar &amp; AVX2 φCipher / ΘCB3, <code>PhiChaCha14</code>, <code>phi_hash</code> / <code>PhiStreamXof</code>, <code>phishake_w</code> / <code>PhiShakeWStream</code>, <code>kem_oracle</code>, stateful <code>φSign</code> &amp; stateless <code>φSLH-DSA</code> (<code>phictgrind_sign</code>), <code>kem::decaps</code>, <code>dsa::keygen</code> / <code>sign</code>, and <code>ntru_dsa::sign</code> / expanded <code>deserialize_sk</code></td>
+            <td>Valgrind secret-taint verification across scalar &amp; AVX2 φCipher / ΘCB3, <code>PhiChaCha14</code>, <code>phi_hash</code> / <code>PhiStreamXof</code>, <code>phishake_w</code> / <code>PhiShakeWStream</code>, <code>kem_oracle</code> (<code>0x01–0x06</code>), stateful <code>φSign</code> &amp; compacted <code>w=32</code> stateless <code>φSLH-DSA</code> (<code>phictgrind_sign</code>), <code>kem::decaps</code>, <code>dsa::keygen</code> / <code>sign</code>, and <code>ntru_dsa::sign</code> / expanded <code>deserialize_sk</code></td>
             <td><code>ctest -L ctgrind</code> (with <code>-DPHI_CRYPT_CTGRIND=ON</code>, <code>-DPHI_LATTICE_CTGRIND=ON</code>)</td>
           </tr>
           <tr>
+            <td><code>test_dudect_pqc.cpp</code>, <code>test_timing_sidechannel.cpp</code></td>
+            <td>Statistical cycle-counter (<code>rdtsc</code> / <code>cntvct_el0</code>) cropped-percentile <code>dudect</code> Welch <em>t</em>-tests across <code>kem::decaps</code> (valid vs. corrupted ct), <code>e8_decode_block</code>, <code>φDSA</code> secret arithmetic, <code>sampler_z_q36</code>, <code>ct_equal</code>, and φCipher</td>
+            <td><code>ctest philattice_dudect_pqc, phitiming</code></td>
+          </tr>
+          <tr>
+            <td><code>test_fault_injection.cpp</code>, <code>test_fault_sign_persistence.cpp</code></td>
+            <td>Computational glitch &amp; crash simulation: verify-before-release fault trapping in <code>dsa::sign</code> &amp; <code>ntru_dsa::sign</code> (bit-flips in <code>s₁/s₂/y/z/c/h</code>, <code>U/s₂</code>, broken syzygy), plus stateful <code>φSign</code> pre/post-commit NVRAM power loss, 8-thread fault storms, and SRAM cache corruption</td>
+            <td><code>ctest philattice_fault_injection_qa, phisign_fault_persistence</code></td>
+          </tr>
+          <tr>
+            <td><code>test_statistical_distributions.cpp</code></td>
+            <td>Empirical distribution &amp; correlation suite: <code>240,000</code>-draw <code>sampler_z_q36</code> <code>χ²</code> / KL / Rényi divergence across fractional centers &amp; power-of-two FACCT scales, exact zero intra-block trinomial covariance under stride-28 <code>E₈</code> interleaving, and boosted-noise (<code>η ∈ {14, 18}</code>) Monte Carlo DFR validation</td>
+            <td><code>ctest philattice_statistical_dist_qa</code></td>
+          </tr>
+          <tr>
+            <td><code>fuzz_lattice_parsers.cpp</code>, <code>test_fuzz_parsers.cpp</code>, <code>fuzz_pqc_xof_ake.cpp</code></td>
+            <td>15,000-iteration CTest + coverage-guided <code>libFuzzer</code> harnesses: wire roundtrip canonicality (<code>E₈</code>, hint unpack, Golomb-Rice, <code>φSLH-DSA</code>, AEAD), differential random-chunk streaming-vs-oneshot XOF parity (<code>LH</code>, <code>φHash</code>, <code>PhiXof</code>, <code>PhiStreamXof</code>, <code>φSHAKE-W</code>), and mutated 3-message <code>φAKE</code> state machines</td>
+            <td><code>ctest philattice_fuzz_parsers_qa, phifuzz_parsers</code> (or <code>-DPHI_LATTICE_FUZZ=ON</code>, <code>-DPHI_CRYPT_FUZZ=ON</code>)</td>
+          </tr>
+          <tr>
             <td><code>test_adversarial_*.cpp</code></td>
-            <td>Adversarial attack suites: FIPS-203 §7.2 13-bit pk overflow &amp; poisoned sk; FIPS-204 <code>±(γ₁−β)</code>/hint/Pre-Hash/Ext-<code>μ</code>; FIPS-206 Golomb-Rice <code>-0</code>/pad/NTRU &amp; ModFalcon syzygy; <code>φSign</code> rollback &amp; 8-thread race; <code>φAKE</code> KCI/UKS/reflection/replay/downgrade; stateful &amp; stateless <code>HybridSig</code> leg-stripping; <code>ΘCB3</code> slide/related-key/AAD boundaries</td>
+            <td>Adversarial attack suites: FIPS-203 §7.2 13-bit pk overflow &amp; poisoned sk; FIPS-204 <code>±(γ₁−β)</code>/hint/Pre-Hash/Ext-<code>μ</code>; FIPS-206 Golomb-Rice <code>-0</code>/pad/NTRU &amp; ModFalcon syzygy; <code>φSign</code> rollback &amp; 8-thread race; <code>φAKE</code> KCI/UKS/reflection/replay/downgrade (<code>0x01–0x06</code>); stateful &amp; stateless <code>HybridSig</code> leg-stripping; <code>ΘCB3</code> slide/related-key/AAD boundaries</td>
             <td><code>ctest -L adversarial</code> (both repos; also run under <code>-fsanitize=address,undefined</code>)</td>
           </tr>
           <tr>
@@ -2574,7 +2635,7 @@ Stateful (compact):    3 layers × height 7 = 2²¹
       { label: 'ML-KEM-512',           group: 'FIPS 203', kind: 'nist',    pk: 800,  sigct: 768 },
       { label: 'ML-KEM-768',           group: 'FIPS 203', kind: 'nist',    pk: 1184, sigct: 1088 },
       { label: 'ML-KEM-1024',          group: 'FIPS 203', kind: 'nist',    pk: 1568, sigct: 1568 },
-      { label: 'φ-KEM-304',            group: 'FIPS 203', kind: 'phi-lat', pk: 2730, sigct: 2451 },
+      { label: 'φ-KEM-304',            group: 'FIPS 203', kind: 'phi-lat', pk: 5383, sigct: 2655 },
       { label: 'ML-DSA-44',            group: 'FIPS 204', kind: 'nist',    pk: 1312, sigct: 2420 },
       { label: 'ML-DSA-65',            group: 'FIPS 204', kind: 'nist',    pk: 1952, sigct: 3309 },
       { label: 'ML-DSA-87',            group: 'FIPS 204', kind: 'nist',    pk: 2592, sigct: 4627 },
@@ -2582,9 +2643,9 @@ Stateful (compact):    3 layers × height 7 = 2²¹
       { label: 'SLH-DSA-128s',         group: 'FIPS 205', kind: 'nist',    pk: 32,   sigct: 7856 },
       { label: 'SLH-DSA-192f',         group: 'FIPS 205', kind: 'nist',    pk: 48,   sigct: 35664 },
       { label: 'SLH-DSA-256f',         group: 'FIPS 205', kind: 'nist',    pk: 64,   sigct: 49856 },
-      { label: 'φSLH-DSA q=0 (29 B)',  group: 'FIPS 205', kind: 'phi-h',   pk: 29,   sigct: 40021 },
-      { label: 'φSLH-DSA q=1 (47 B)',  group: 'FIPS 205', kind: 'phi-h',   pk: 47,   sigct: 103036 },
-      { label: 'φSLH-DSA q=2 (76 B)',  group: 'FIPS 205', kind: 'phi-h',   pk: 76,   sigct: 265907 },
+      { label: 'φSLH-DSA q=0 (29 B)',  group: 'FIPS 205', kind: 'phi-h',   pk: 29,   sigct: 20977 },
+      { label: 'φSLH-DSA q=1 (47 B)',  group: 'FIPS 205', kind: 'phi-h',   pk: 47,   sigct: 28476 },
+      { label: 'φSLH-DSA q=2 (76 B)',  group: 'FIPS 205', kind: 'phi-h',   pk: 76,   sigct: 57126 },
       { label: 'φSign q=2 (stateful)', group: 'FIPS 205', kind: 'phi-h',   pk: 76,   sigct: 101558 },
       { label: 'FN-DSA-512',           group: 'FIPS 206', kind: 'nist',    pk: 897,  sigct: 666 },
       { label: 'φNTRU-DSA-L521',       group: 'FIPS 206', kind: 'phi-lat', pk: 1826, sigct: 1184 },
