@@ -1027,8 +1027,8 @@ footer.site-footer {
             <td><strong>φDSA · Hash-φDSA · φDSA-ZK</strong><br><span class="prim-ref"><code>phi-lattice dsa.cpp</code> · <code>phi::pqc</code></span></td>
             <td>Module-LWE + Strong-UF MSIS</td>
             <td>Stateless · Pure, Pre-Hash, External-<code>μ</code>, Hedged, ZK</td>
-            <td>NIST 87: <code>2,592 / 4,627 B</code><br>φDSA: <code>4,985 / 6,583 B</code></td>
-            <td><strong>Departure:</strong> Works over <code>Z_Q[x]/(x²³³ − x − 1)</code> on the 30-bit STARK prime <code>Q = 1,342,832,641</code> with a <code>10 × 10</code> module (<code>N = 2,330</code>), a <code>324.22</code>-bit <code>{0, ±1, ±2}</code> challenge, and a verify-before-release fault check. <strong>Gain:</strong> Eliminates <code>2^k</code> subfields, exceeds ML-DSA-87 under the same core-SVP model (<code>286.5 / 260.0</code> MLWE, <code>284.7 / 258.4</code> Strong-UF MSIS, <code>264.4 / 240.0</code> after Ducas <code>d4f</code>), and supports STARK-native <code>φDSA-ZK</code> verification on the same keypair. <strong>Tradeoff:</strong> <code>1.42×</code> larger signatures (<code>1.92×</code> public key) and <code>15.94</code> expected signing attempts vs. <code>3.85</code> for ML-DSA-87.</td>
+            <td>NIST 87: <code>2,592 / 4,627 B</code><br>φDSA: <code>4,985 / 6,874 B</code></td>
+            <td><strong>Departure:</strong> Works over <code>Z_Q[x]/(x²³³ − x − 1)</code> on the 30-bit STARK prime <code>Q = 1,342,832,641</code> with a <code>10 × 10</code> module (<code>N = 2,330</code>), a <code>324.22</code>-bit <code>{0, ±1, ±2}</code> challenge, and a verify-before-release fault check. <strong>Gain:</strong> Eliminates <code>2^k</code> subfields, exceeds ML-DSA-87 under the same core-SVP model (<code>286.5 / 260.0</code> MLWE, <code>284.7 / 258.4</code> Strong-UF MSIS, <code>264.4 / 240.0</code> after Ducas <code>d4f</code>), and supports STARK-native <code>φDSA-ZK</code> verification on the same keypair. <strong>Tradeoff:</strong> <code>1.49×</code> larger signatures (<code>1.92×</code> public key) and <code>7.98</code> expected signing attempts vs. <code>3.85</code> for ML-DSA-87.</td>
           </tr>
           <tr>
             <td><strong>FIPS 205</strong><br><span class="prim-ref">SLH-DSA-128 / 192 / 256 (s/f)</span></td>
@@ -1249,8 +1249,8 @@ footer.site-footer {
               <tr>
                 <td>Rejection gates &amp; aborts</td>
                 <td>44: <code>γ₁=2¹⁷, γ₂=(q−1)/88, β=78, ω=80</code> (~<code>4.26</code> reps)<br>65: <code>γ₁=2¹⁹, γ₂=(q−1)/32, β=196, ω=55</code> (~<code>5.10</code> reps)<br>87: <code>γ₁=2¹⁹, γ₂=(q−1)/32, β=120, ω=75</code> (~<code>3.85</code> reps); <code>d=13</code></td>
-                <td><code>γ₁ = 2²¹</code>, <code>γ₂ = (Q−1)/640</code>, <code>β = 1,246</code>, <code>ω = F(11) = 89</code>, <code>d = 14</code>; <code>15.94</code> expected reps</td>
-                <td>Enforces all four ML-DSA gates (<code>‖z‖∞</code>, <code>LowBits</code>, <code>c·t₀</code>, <code>‖h‖₁ ≤ ω</code>) with 9-bit <code>pack_w1</code> (<code>2,622 B</code>); higher abort rate (~<code>4.1×</code> ML-DSA-87) is the cost of trinomial <code>2×</code> folding (<code>β = 1,246</code>) across <code>K=L=10</code></td>
+                <td><code>γ₁ = 2²²</code>, <code>γ₂ = (Q−1)/640</code>, <code>β = 1,246</code>, <code>ω = F(11) = 89</code>, <code>d = 14</code>; <code>7.98</code> expected reps</td>
+                <td>Enforces all four ML-DSA gates (<code>‖z‖∞</code>, <code>LowBits</code>, <code>c·t₀</code>, <code>‖h‖₁ ≤ ω</code>) with 9-bit <code>pack_w1</code> (<code>2,622 B</code>); <code>γ₁ = 2²² ≈ 2γ₂</code> matches <code>2(γ₁ − β)</code> to the <code>4γ₂ + 2</code> Strong-UF MSIS ceiling, keeping aborts at ~<code>2.1×</code> ML-DSA-87 under trinomial <code>2×</code> folding (<code>β = 1,246</code>) across <code>K=L=10</code></td>
               </tr>
               <tr>
                 <td>Core-SVP &amp; hybrid models</td>
@@ -1261,8 +1261,8 @@ footer.site-footer {
               <tr>
                 <td>Wire sizes (<code>pk / sk / sig</code>)</td>
                 <td>44: <code>1,312 / 2,560 / 2,420 B</code><br>65: <code>1,952 / 4,032 / 3,309 B</code><br>87: <code>2,592 / 4,896 / 4,627 B</code></td>
-                <td>Lattice: <code>pk 4,984 B · seed-sk 83 B / exp-sk 6,541 B · sig 6,583 B</code><br><code>phi::pqc</code> (+1 B ID on pk/sk): <code>pk 4,985 B · sk 84 / 6,542 B · sig 6,583 B</code></td>
-                <td><code>sig</code> is <code>1.42×</code> ML-DSA-87 (<code>+1,956 B</code>, 22-bit <code>z</code>); <code>pk</code> is <code>1.92×</code> (<code>K=10</code>, 17-bit <code>t₁</code>); compact <code>83 / 84 B</code> seed-mode <code>sk</code> option</td>
+                <td>Lattice: <code>pk 4,984 B · seed-sk 83 B / exp-sk 6,541 B · sig 6,874 B</code><br><code>phi::pqc</code> (+1 B ID on pk/sk): <code>pk 4,985 B · sk 84 / 6,542 B · sig 6,874 B</code></td>
+                <td><code>sig</code> is <code>1.49×</code> ML-DSA-87 (<code>+2,247 B</code>, 23-bit <code>z</code>); <code>pk</code> is <code>1.92×</code> (<code>K=10</code>, 17-bit <code>t₁</code>); compact <code>83 / 84 B</code> seed-mode <code>sk</code> option</td>
               </tr>
               <tr>
                 <td>FIPS 204 signing modes</td>
@@ -1663,7 +1663,7 @@ pick 76 B K or the 76 B rejection key</div>
       <code>10 × 10</code> (<code>N = 2,330</code>), secrets in <code>−7..7</code>. The lattice public key is
       <code>4,984 bytes</code> (<code>4,985</code> with the oracle ID byte), the secret key is
       <code>83 bytes</code> in seed mode or <code>6,541 bytes</code> expanded (<code>84 / 6,542</code> with
-      the ID byte), and a signature is <code>6,583 bytes</code>.
+      the ID byte), and a signature is <code>6,874 bytes</code>.
     </p>
 
     <div class="card-grid-2">
@@ -1680,7 +1680,7 @@ A ← SHAKE(ρ),   <span class="c-sec">s₁, s₂ ← SHAKE(ρ′)</span>
         <h3>Signing loop</h3>
         <div class="code-block"><span class="c-ora">μ  ← O_Mu(tr, 0x00 ‖ |ctx| ‖ ctx ‖ msg)</span>
 <span class="c-ora">ρ″ ← O_Rho(K, rnd, μ)</span>     <span class="c-dim">rnd: 32 fresh bytes</span>
-y  ← SHAKE(ρ″),  yᵢ ∈ [−(2²¹−1), 2²¹]
+y  ← SHAKE(ρ″),  yᵢ ∈ [−(2²²−1), 2²²]
 <span class="c-ora">c̃  ← O_Challenge(μ, w₁ at 9 bits)</span>
 <span class="c-ora">c  ← O_Ball(c̃)</span>            <span class="c-dim">47 × ±1, 21 × ±2</span>
 <span class="c-pub">z  = y + c·s₁</span>
@@ -1712,7 +1712,7 @@ restart unless all four gates hold</div>
         <tbody>
           <tr>
             <td><strong>z norm</strong></td>
-            <td><code>‖z‖∞ &lt; γ₁ − β = 2²¹ − 1,246 = 2,095,906</code></td>
+            <td><code>‖z‖∞ &lt; γ₁ − β = 2²² − 1,246 = 4,193,058</code></td>
             <td>Accepted <code>z</code> is uniform on its range, independent of <code>s₁</code></td>
           </tr>
           <tr>
@@ -2149,42 +2149,42 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
             <td>φSHAKE-W <span class="badge-def">default</span></td>
             <td>φSHAKE-W holds</td>
             <td class="num">901</td>
-            <td class="num">2,195</td>
+            <td class="num">1,185</td>
           </tr>
           <tr>
             <td><code>0x02</code></td>
             <td>φSHAKE-W ⊕ KP616 (Keccak-p[1600])</td>
             <td>either half holds</td>
             <td class="num">1,034</td>
-            <td class="num">2,195</td>
+            <td class="num">1,343</td>
           </tr>
           <tr>
             <td><code>0x03</code></td>
             <td>φSHAKE-W ⊕ S512X (SHA-512 MGF1)</td>
             <td>either half holds</td>
             <td class="num">1,169</td>
-            <td class="num">2,170</td>
+            <td class="num">1,239</td>
           </tr>
           <tr>
             <td><code>0x04</code></td>
             <td>all three (φSHAKE-W ⊕ KP616 ⊕ S512X)</td>
             <td>any one half holds</td>
             <td class="num">1,328</td>
-            <td class="num">2,349</td>
+            <td class="num">1,416</td>
           </tr>
           <tr>
             <td><code>0x05</code></td>
             <td>φHash-XOF (<code>0x50 ‖ q ‖ domain ‖ in</code> over <code>PhiXof</code>)</td>
             <td>φHash holds</td>
             <td class="num">793</td>
-            <td class="num">2,171</td>
+            <td class="num">1,205</td>
           </tr>
           <tr>
             <td><code>0x06</code></td>
             <td>φHash-XOF ⊕ φSHAKE-W (dual-field <code>GF(2⁸) ⊕ GF(2⁷)</code>)</td>
             <td>either suite sponge holds</td>
             <td class="num">1,307</td>
-            <td class="num">2,825</td>
+            <td class="num">1,596</td>
           </tr>
         </tbody>
       </table>
@@ -2195,9 +2195,9 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
       <code>39 B m → 76 B K</code> <code>φ-KEM-304</code> and verify-before-release signing self-checks;
       φKEM encaps / decaps measure <code>185 / 217 µs</code> on default <code>0x01</code>,
       <code>186 / 225 µs</code> on <code>0x05</code>, and <code>244 / 284 µs</code> on <code>0x06</code>,
-      and φDSA warm verify measures <code>114–158 µs</code>).
-      For comparison, φDSA on plain SHAKE-256 signs in <code>1,503 µs</code> mean (<code>1,019 µs</code> median)
-      and warm-verifies in <code>73 µs</code>. <code>φNTRU-DSA</code> uses the same six IDs across domains
+      and φDSA warm verify measures <code>116–158 µs</code>).
+      For comparison, φDSA on plain SHAKE-256 signs in <code>858 µs</code> mean (<code>609 µs</code> median)
+      and warm-verifies in <code>74 µs</code>. <code>φNTRU-DSA</code> uses the same six IDs across domains
       <code>49..64, 89..96</code>.
     </p>
 
@@ -2756,7 +2756,7 @@ Stateful (compact):    3 layers × height 7 = 2²¹
       { label: 'ML-DSA-44',            group: 'FIPS 204', kind: 'nist',    pk: 1312, sigct: 2420 },
       { label: 'ML-DSA-65',            group: 'FIPS 204', kind: 'nist',    pk: 1952, sigct: 3309 },
       { label: 'ML-DSA-87',            group: 'FIPS 204', kind: 'nist',    pk: 2592, sigct: 4627 },
-      { label: 'φDSA / φDSA-ZK',       group: 'FIPS 204', kind: 'phi-lat', pk: 4985, sigct: 6583 },
+      { label: 'φDSA / φDSA-ZK',       group: 'FIPS 204', kind: 'phi-lat', pk: 4985, sigct: 6874 },
       { label: 'SLH-DSA-128s',         group: 'FIPS 205', kind: 'nist',    pk: 32,   sigct: 7856 },
       { label: 'SLH-DSA-192f',         group: 'FIPS 205', kind: 'nist',    pk: 48,   sigct: 35664 },
       { label: 'SLH-DSA-256f',         group: 'FIPS 205', kind: 'nist',    pk: 64,   sigct: 49856 },
