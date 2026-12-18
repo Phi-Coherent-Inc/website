@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-15",
+  "generated": "2026-12-18",
   "host": "AMD Ryzen 9 5900XT, native Release -O3",
-  "note": "All timings measured on the host above with the current production libraries (constant-time AVX2/AES-NI CPUID dispatch enabled). Standards sizes are the published FIPS 203/204/205 parameter-set figures for comparison.",
+  "note": "All timings measured on the host above with the current production libraries (constant-time AVX2/VAES CPUID dispatch enabled, zero hardware div/idiv). Standards sizes are the published FIPS 203/204/205 parameter-set figures for comparison.",
   "hash_cost": {
     "input_bytes": 176,
     "phi_hash_us": 3.78,
@@ -12,45 +12,78 @@
     "ratio": 5.3
   },
   "kem_oracle_us": {
-    "note": "phi::pqc::kem_* on the compressed Module-LWE core (pk 2,381 B / ct 2,432 B). Key exchange does not use phi_hash_xof(); default oracle is 0x01 (φSHAKE-W) with opt-in combiners 0x02 (KP616), 0x03 (S512X), and 0x04 (all three).",
+    "note": "phi::pqc::kem_* on prime-trinomial Z_7457[x]/(x^233 - x - 1) (k=7, PHI_KEM_COLS=1, pk 2,730 B / ct 2,451 B / m 39 B -> K 76 B, 29 stride-29 E_8 Gosset blocks). Default oracle is 0x01 (φSHAKE-W) with key-bound agility across 0x02 (KP616 combiner), 0x03 (S512X combiner), 0x04 (three-way combiner), 0x05 (φHash-XOF), and 0x06 (φSHAKE-W XOR φHash-XOF).",
     "phishake_w": {
-      "keygen": 228,
-      "encaps": 103,
-      "decaps": 111
+      "keygen": 615,
+      "encaps": 113,
+      "decaps": 133
     },
     "kp616_combiner": {
-      "keygen": 293,
-      "encaps": 124,
-      "decaps": 132
+      "keygen": 749,
+      "encaps": 138,
+      "decaps": 158
     },
     "s512x_combiner": {
-      "keygen": 319,
-      "encaps": 128,
-      "decaps": 136
+      "keygen": 795,
+      "encaps": 145,
+      "decaps": 165
     },
     "all_three_combiner": {
-      "keygen": 383,
-      "encaps": 149,
-      "decaps": 157
+      "keygen": 926,
+      "encaps": 170,
+      "decaps": 190
+    },
+    "phihash_xof": {
+      "keygen": 504,
+      "encaps": 111,
+      "decaps": 130
+    },
+    "phihash_phishake_w_combiner": {
+      "keygen": 913,
+      "encaps": 166,
+      "decaps": 187
+    },
+    "plain_shake256_harness": {
+      "keygen": 177,
+      "encaps": 75,
+      "decaps": 93
     }
   },
   "dsa_native_us": {
-    "note": "phi::pqc::dsa_* (shared-field q=1342832641, k=l=9, eta=7, Fibonacci-graded challenge w1=47/w2=21/||c||_1=89, default KemOracle::PhiShakeW 0x01, core-pinned median keygen/verify and 2000-message mean sign).",
-    "keygen": 572,
-    "sign": 728,
-    "verify": 90
+    "note": "phi::pqc::dsa_* over Z_Q[x]/(x^233 - x - 1) (shared-field Q=1342832641, k=l=10, eta=7, d=14, beta=1246, Fibonacci-graded challenge w1=47/w2=21/||c||_1=89, 324.22-bit challenge entropy, default KemOracle::PhiShakeW 0x01, verify-before-release self-check enabled).",
+    "keygen": 690,
+    "sign": 803,
+    "sign_median": 689,
+    "verify": 69
+  },
+  "ntru_dsa_native_us": {
+    "note": "phi::pqc::ntru_dsa_* integer-only Q64.64 Schur-Cholesky Klein/FACCT GPV sampler (512-bit RCDT_45 + 384-bit BerExp, zero float, zero div/idiv, Prest Renyi loss < 1.2e-4 bits at 2^64 queries; loaded GramTree 19.61 MB L521 / 81.74 MB F1597).",
+    "l521_sign": 2540,
+    "l521_verify": 66,
+    "f1597_sign": 6200,
+    "f1597_verify": 86
   },
   "sizes": {
     "phikem_304": {
-      "pk": 2381,
-      "sk": 4793,
-      "ct": 2432,
-      "shared_secret": 32,
+      "pk": 2730,
+      "sk": 5535,
+      "ct": 2451,
+      "msg": 39,
+      "shared_secret": 76,
       "seed": 76
     },
     "phidsa": {
-      "pk": 4641,
-      "sig": 6222,
+      "pk": 4985,
+      "sig": 6874,
+      "seed": 76
+    },
+    "phintru_dsa": {
+      "l521_pk": 1826,
+      "l521_sk_expanded": 9417,
+      "l521_sig": 1184,
+      "f1597_pk": 3196,
+      "f1597_sk_expanded": 12815,
+      "f1597_sig": 2448,
       "seed": 76
     },
     "phisign": {
@@ -58,6 +91,13 @@
       "sig_t1": 39173,
       "sig_t2": 101558,
       "pk": "29/47/76 by tier"
+    },
+    "phislh_dsa": {
+      "sig_t0": 20977,
+      "sig_t1": 28476,
+      "sig_t2": 57126,
+      "pk": "29/47/76 by tier",
+      "backends": ["0x01 PhiHash (magic 0x53)", "0x02 Shake256Lucas (magic 0x54)"]
     },
     "mlkem_1024": {
       "pk": 1568,
@@ -79,26 +119,59 @@
     }
   },
   "security_estimates": {
-    "note": "Computed core-SVP/BKZ estimates from the in-repo estimator; conservative lower-bound model, not a gate-count cost model. External cryptanalysis review in progress.",
+    "note": "Computed core-SVP/BKZ and Ducas d4f estimates from the calibrated in-repo estimator (verify_lattice_security.py), plus unified algebraic attack floor for 84-round (12, 72) AlgHash. External cryptanalysis review in progress.",
     "phikem_304": {
-      "beta": 1462,
-      "classical_bits": 426.9,
-      "quantum_bits": 387.4,
-      "n512_rationale": "n=512 forced by RM(1,3) rate 0.5 bits/coeff x 256-bit secret = 512 message coefficients; n=256,k=6 (same dimension, complete-NTT parity to Kyber) would carry only 128 bits per message polynomial."
+      "ring": "Z_7457[x]/(x^233 - x - 1) (inert q=7457, Gal=S_233, k=7, PHI_KEM_COLS=1, CBD(2))",
+      "primal_beta": 1359,
+      "classical_bits": 396.8,
+      "quantum_bits": 360.1,
+      "dual_beta": 1300,
+      "dual_classical_bits": 379.6,
+      "dual_quantum_bits": 344.5,
+      "ducas_d4f_classical_bits": 354.4,
+      "ducas_d4f_quantum_bits": 321.6
     },
     "phidsa": {
-      "note": "Two attacks, both computed; eta=7 lifts MLWE key-recovery above the SIS ceiling so forgery binds. Fibonacci-graded challenge (w1=47 of +-1, w2=21 of +-2, ||c||_1 = F(11) = 89) gives 335.02 bits of challenge entropy.",
-      "mlwe_keyrecovery_classical": 282.4,
-      "mlwe_keyrecovery_quantum": 256.3,
-      "sis_strong_uf_classical": 280.6,
-      "sis_strong_uf_quantum": 254.7,
-      "sis_uf_classical": 295.8,
-      "sis_uf_quantum": 268.4,
-      "estimator": "in-repo core-SVP/BKZ (phi-lattice tests/test_dsa_derivation.cpp), anchored to published ML-DSA-2/5 MLWE core-SVP 123/252"
+      "note": "Galois-maximal prime trinomial Z_Q[x]/(x^233 - x - 1) over shared STARK prime Q=1342832641 (21 deg-11 + 1 deg-2 irreducible factors, all multiplicative orders >= Q-1); k=l=10, eta=7, beta=2*89*7=1246, 324.22-bit challenge entropy, strict 0x01 vs 0x02 ZK mode separation.",
+      "mlwe_keyrecovery_classical": 286.5,
+      "mlwe_keyrecovery_quantum": 260.0,
+      "mlwe_dual_classical": 294.9,
+      "mlwe_dual_quantum": 267.7,
+      "sis_strong_uf_classical": 284.7,
+      "sis_strong_uf_quantum": 258.4,
+      "ducas_d4f_classical": 264.4,
+      "ducas_d4f_quantum": 240.0,
+      "estimator": "calibrated core-SVP/BKZ + Ducas d4f (phi-lattice scripts/verify_lattice_security.py)"
+    },
+    "phintru_dsa": {
+      "l521_tier": "Compact NIST Category 1-2",
+      "l521_msis_classical": 147.5,
+      "l521_msis_quantum": 133.8,
+      "l521_renyi_loss_bits_2p64": 2.48e-5,
+      "f1597_tier": "NIST Category 5+",
+      "f1597_rsis_classical": 375.2,
+      "f1597_rsis_quantum": 340.5,
+      "f1597_d4f_classical": 350.2,
+      "f1597_d4f_quantum": 317.9,
+      "f1597_renyi_loss_bits_2p64": 1.15e-4
+    },
+    "alghash": {
+      "state_width": 54,
+      "rate": 36,
+      "capacity": 18,
+      "rounds_full": 12,
+      "rounds_partial": 72,
+      "rounds_total": 84,
+      "field_muls_per_perm": 42696,
+      "worst_case_algebraic_floor_bits": 505.3,
+      "worst_case_model": "FreeLunch root-finding degree 7^26 after 53-round Bariant et al. internal linearization",
+      "cico_groebner_bits": 829.8,
+      "generic_sponge_collision_bits": 270.0
     },
     "phikem_dfr": {
-      "rm13_log2": -217.7,
-      "nocode_log2": -52.0,
+      "e8_folded_non_iid_bound_log2": -170.44,
+      "e8_marginal_log2": -184.4,
+      "e8_uncompressed_log2": -375.3,
       "fo_bar_log2": -128
     }
   },
@@ -130,19 +203,19 @@
   ],
   "wasm": {
     "note": "SHA-256 (32 B) and φHash q=2 Sovereign-tier (76 B / 608-bit, 616-bit capacity, 308-bit generic sponge bound) of the deployed modules; republished with every redeploy.",
-    "phi_crypt_wasm_sha256": "97be78c51cbda03e9ea8bea5e7755c3580cb2da0d8a89630158f9850a13d39f3",
-    "phi_crypt_wasm_phihash_q2": "0759b3f1fc0256e9c765b21389a2728bb73529bdecb01336ba3491d06936eab1f63a9a11a5cb6eabe5cba2f4a90da794826f7095a42391b9470d8eb4897681879d7037039ed5c50cd1083ee2",
-    "phi_crypt_simd_wasm_sha256": "d3744028f0794d678a7c6953f584d6a8817363c10e0b00d453c459cb53e427bc",
-    "phi_crypt_simd_wasm_phihash_q2": "bd9897f395494a140d592f40282c76e6ebf850f63516fbcddd9709ad50b134ec8803c72182c6c64c31bc31c960fe8c2b0a2e11329db7adeda1adace87a47f976ff5e6dc4f2137d6ad4d3c156",
-    "phi_verifier_wasm_sha256": "80087afedf6a358755a0ddb48799e6173b8f8c98ca4e2227e3a3aaf6567e9c5e",
-    "phi_verifier_wasm_phihash_q2": "178abdc17e5014676a9e68570b20a3a32f7d1e831058595c947d5f03f8eb6efec394d424a65c913cbb8dd16bc5872f32d5330d9f65745e51817d24fc388af7187fdbdebed7355bb77630400c",
-    "phi_quantum_wasm_sha256": "06c765ebb406d654dcb9cb4c2ea0a1a7d0b958d789f9ae98d2f798e952a2d2bf",
-    "phi_quantum_wasm_phihash_q2": "46ffd12b38cc6a8dce84715431d6da623fbb370b5df23627f91cffca62839be5fe6b0edf5bed839ed0f019104361ff6cd2b38ee693ad03ac71f9aa3fc74a00cd6ae86aec6ad604e55e2a41ca",
+    "phi_crypt_wasm_sha256": "f4e6b2ff76d5e0cb30c567e04ad88d1cfede3d2f12da33a396a8da4f63b17975",
+    "phi_crypt_wasm_phihash_q2": "97e786b2c474ef22119ebe855fbe55cdc637add35f78d95735878745c1a9e6abdc34ab474c11ef2ad41ce35b5453ef460bb039293e31b9715648e8e6dc12fe17b0b1b9868d5e7a3d1f8287b6",
+    "phi_crypt_simd_wasm_sha256": "62bb2f3f014b42ffc706e0761264dd62f5dd0d88c2687b52038ac97a4793ded4",
+    "phi_crypt_simd_wasm_phihash_q2": "d859b86fb8ab65213736002c089dc36f595d6fe9096a55f3f348521405c6eeecc90ff83836704906f805423eb2f89850fb8971599be8f0b92ab8a7d50810ee83eef0494dac2e01756ab76443",
+    "phi_verifier_wasm_sha256": "5598d40a469388a6c6846e8376752461a35d53b1508413b7b80935465f0b652f",
+    "phi_verifier_wasm_phihash_q2": "a341fc748e0cc297ce2cb61c5d12f1031de87ceeb3f59d77c0436dc4843be8af03c64dc2ec9063d0512b965307cfc54000cce1422491a35a4a98ea0eb179c2727e08d4b1eb7c4f03cfff7cdf",
+    "phi_quantum_wasm_sha256": "ad0eea973c73b3c45d67409d5bab7158bae50c537a4e51203a9fa6546f764768",
+    "phi_quantum_wasm_phihash_q2": "2b4a4514220a08d41614b6941483b45a0fa61d8426092bcb35e4f69052601170ed5c7ab2af7c074a3c5f7070011baaa12025049429d8732ebdc2365778897cb84bb583bc45dfe6031608fd6e",
     "emsdk_version": "emcc 3.1.61"
   },
-  "cipher_aead_mb_s": 23.5,
-  "cipher_aead_mt_mb_s": 51.4,
-  "cipher_theta_aead_mb_s": 85.3,
-  "cipher_theta_aead_mt_mb_s": 688.0,
-  "stream_chacha14_mb_s": 5032.8
+  "cipher_aead_mb_s": 25.7,
+  "cipher_aead_mt_mb_s": 60.3,
+  "cipher_theta_aead_mb_s": 107.5,
+  "cipher_theta_aead_mt_mb_s": 989.0,
+  "stream_chacha14_mb_s": 5400.0
 }

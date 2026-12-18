@@ -270,9 +270,9 @@
 
     <!-- Panel 4: Post-Quantum KEM + Signature (lattice) -->
     <section class="qc-panel span2">
-      <span class="tag">phi-lattice · φ-KEM-304 + φDSA (shared-field ML-DSA algorithm)</span>
+      <span class="tag">phi-lattice · φ-KEM-304 + φDSA (prime-trinomial Module-LWE/SIS)</span>
       <h2>Post-Quantum KEM &amp; Signature: live roundtrip</h2>
-      <div class="sub">Not an audit table; the actual primitives. A φ-KEM-304 FO-CCA module-LWE key encapsulation (keygen → encaps → decaps, 2,381 B pk / 2,432 B ct) and a φDSA signature (keygen → sign → verify, 4,641 B pk / 6,222 B sig), both running through the suite's <code>phi::pqc</code> facade (default φSHAKE-W oracle) end-to-end in WebAssembly. φDSA runs the ML-DSA algorithm over the suite's shared proof-system field (q=1342832641, k=l=9, η=7, Fibonacci-graded challenge w₁=47 / w₂=21 / ‖c‖₁=89), a first-principles-derived parameter set certified to clear ML-DSA-87 on every axis — so a signature can be verified inside a recursive proof natively. Verified here: shared-secret agreement, CCA tamper rejection, signature verification, and forgery rejection.</div>
+      <div class="sub">Not an audit table; the actual primitives. A φ-KEM-304 FO-CCA prime-trinomial Module-LWE key encapsulation over ℤ<sub>7457</sub>[x]/(x<sup>233</sup> − x − 1) (keygen → encaps → decaps, 2,730 B pk / 2,451 B ct / 76 B shared secret, stride-29 E<sub>8</sub> Gosset reconciliation) and a φDSA signature over the suite's shared proof-system field q = 1,342,832,641 and trinomial ℤ<sub>q</sub>[x]/(x<sup>233</sup> − x − 1) (keygen → sign → verify, 4,985 B pk / 6,874 B sig, k = l = 10, η = 7, Fibonacci-graded challenge w₁ = 47 / w₂ = 21 / ‖c‖₁ = 89, 324.22-bit challenge entropy), both running through the suite's <code>phi::pqc</code> facade (default φSHAKE-W oracle) end-to-end in WebAssembly. Sharing the 30-bit STARK prime lets signature arithmetic run natively in-circuit. Verified here: shared-secret agreement, CCA tamper rejection, signature verification, and forgery rejection.</div>
       <div class="qc-controls">
         <button class="qc-run" id="pqcRun" disabled>Run roundtrip</button>
       </div>
@@ -296,9 +296,9 @@
   </div>
 </main>
 
-<script src="assets/demo-header.js?v=20261215"></script>
+<script src="assets/demo-header.js?v=20261218"></script>
 <script type="module">
-import { ready, PhiCrypto } from './assets/js/phi-quantum.js?v=20261215';
+import { ready, PhiCrypto } from './assets/js/phi-quantum.js?v=20261218';
 
 const $ = (id) => document.getElementById(id);
 const fmtQubits = (q) => q >= 1e6 ? (q / 1e6).toFixed(2) + 'M' : Math.round(q).toLocaleString();
@@ -453,7 +453,7 @@ const nextSeed = () => (seedCounter = (seedCounter * 1103515245 + 12345) >>> 0) 
     const secEl = $('kemSecret');
     secEl.style.display = '';
     secEl.className = 'qc-key';
-    secEl.textContent = 'Agreed 32-byte shared secret:  ' + r.kemSecretHex;
+    secEl.textContent = 'Agreed ' + r.kemSsBytes + '-byte shared secret:  ' + r.kemSecretHex;
   }
   $('pqcRun').addEventListener('click', runPQC);
   $('pqcRun').disabled = false;

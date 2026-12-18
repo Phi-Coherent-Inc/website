@@ -1179,32 +1179,32 @@ footer {
         <div class="stat-card reveal reveal-delay-1">
           <div class="stat-num">2</div>
           <div class="stat-title">Independent post-quantum assumptions</div>
-          <div class="stat-body">Two unrelated foundations, built co-equally: hash collision and preimage resistance (φSign), <em>and</em> Module-LWE (φKEM · φDSA). A break in one family does not break the other, and hybrid modes bind both, so the suite survives the loss of either.</div>
+          <div class="stat-body">Two unrelated foundations, built co-equally: hash target-collision and preimage resistance (stateful φSign and dual-mode stateless φSLH-DSA on φHash or SHAKE-256), <em>and</em> prime-trinomial Module-LWE/SIS &amp; NTRU (φKEM · φDSA · φNTRU-DSA). Independent-seed and dual-PRF hybrids bind both legs without a single-point KDF bottleneck, surviving the loss of either assumption.</div>
         </div>
         <div class="stat-card reveal reveal-delay-2">
           <div class="stat-num">φCrypt</div>
           <div class="stat-title">Unified cryptographic standard</div>
-          <div class="stat-body">One coherent family: signatures (φSign · φDSA), key encapsulation (φKEM), public-key encryption (KEM-DEM), and a mutually-authenticated, forward-secret handshake (φAKE). Derived, not assembled.</div>
+          <div class="stat-body">One coherent family: signatures (φSign · φSLH-DSA · φDSA · φNTRU-DSA), key encapsulation (φKEM), public-key encryption (KEM-DEM), and a mutually-authenticated, forward-secret handshake (φAKE). Derived from ℤ[φ] arithmetic, not assembled.</div>
         </div>
         <div class="stat-card reveal reveal-delay-3">
           <div class="stat-num">φKEM·φDSA</div>
-          <div class="stat-title">Lattice arm held to a computed estimate</div>
-          <div class="stat-body">A Module-LWE KEM (φKEM) and a Module-LWE/SIS signature (φDSA), both over the suite's own parameters — judged by a <em>computed</em> core-SVP/BKZ estimate, not test vectors. φ-KEM-304 ("304" is the lattice-sizing bar, not an end-to-end CCA claim) estimates at ≈387-bit primal / ≈368-bit dual quantum core-SVP, with per-key oracle agility (<code>0x01</code> φSHAKE-W default or XOR combiners with Keccak / SHA-512) and zero φHash dependency. φDSA's shared-field parameter set clears ML-DSA-87 on every axis under the same estimator (≈255-bit quantum SIS strong-UF, ≈256-bit MLWE). All native lattice and cipher/AEAD paths are Valgrind <code>ctgrind</code>-clean with explicit secret zeroization and zero hardware division instructions.</div>
+          <div class="stat-title">Prime-trinomial lattice arm held to a computed estimate</div>
+          <div class="stat-body">A Module-LWE KEM (φKEM) and Module-LWE/SIS signature (φDSA) over Galois-maximal Fibonacci prime trinomials x<sup>233</sup> − x − 1 (Gal = S<sub>233</sub>, zero proper subfields, verified modular factorizations) — judged by a calibrated core-SVP/BKZ estimator. φ-KEM-304 ("304" names the lattice-sizing bar; inert q = 7,457, k = 7) estimates at ≈360.1-bit primal / ≈344.5-bit dual quantum core-SVP (≈321.6-bit Ducas d4f), with per-key oracle agility (<code>0x01</code>–<code>0x06</code>: φSHAKE-W default, KP616/S512X combiners, or φHash-XOF). φDSA (q = 1,342,832,641, k = l = 10, η = 7) estimates at ≈258.4-bit quantum Strong-UF MSIS and ≈260.0-bit MLWE (≈240.0-bit d4f). Native lattice, Q64.64 φNTRU-DSA, φSign, φSLH-DSA, and cipher/AEAD paths are Valgrind <code>ctgrind</code>-verified with explicit secret zeroization and zero hardware division instructions.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.2rem; letter-spacing:.04em;">Verify-in-proof</div>
           <div class="stat-title">Signature verification <em>inside</em> a recursive proof</div>
-          <div class="stat-body">Putting φDSA on the suite's shared proof-system field (q = 1,342,832,641) makes its verification arithmetic circuit-native. Two distinct routes, both built and tested: (1) a <strong>hidden hash-leg authorization (Kind 9)</strong> folded through the recursive proof wheel without disclosing the witness, and (2) <strong>proof-carried φDSA verification (Kind 10, φDSA-algfs)</strong>, which proves the lattice ring relation A·z − c·t = w and response-norm bound in-circuit over the 64-round Poseidon/HADES <code>AlgHash</code> sponge while the verifier recomputes the challenge and NTT consistency from the public signature (the Kind-10 signature is public, not hidden). Evaluating the ring equation in the NTT domain turns it into pointwise checks at 8× smaller circuit width.</div>
+          <div class="stat-body">Putting φDSA on the suite's shared proof-system field (q = 1,342,832,641) makes its verification arithmetic circuit-native, backed by the 84-round (12 full + 72 partial) Poseidon/HADES <code>AlgHash</code> sponge (505.3-bit worst-case algebraic <code>FreeLunch</code> floor) and strict transcript/nonce mode separation (<code>0x01</code> byte-XOF vs. <code>0x02</code> algebraic ZK). Two distinct proof routes ship today: (1) a <strong>hidden hash-leg authorization (Kind 9)</strong> folded through the recursive proof wheel in zero knowledge, and (2) <strong>proof-carried φDSA verification (Kind 10, φDSA-algfs)</strong>, proving the NTT-domain lattice relation A·z − c·t = w and response-norm bound in-circuit over N = 256 evaluation points while the verifier recomputes the challenge and NTT consistency from the public signature.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4">
-          <div class="stat-num" style="font-size:1.4rem;">2<sup>−218</sup></div>
-          <div class="stat-title">Reed–Muller reconciliation that earns its place</div>
-          <div class="stat-body">φKEM carries each message bit in a first-order Reed–Muller code, decoded by a Walsh–Hadamard transform. It is the one internal layer held to a measured falsification test: under its compressed 2,432-byte ciphertext, the code drives the decryption-failure probability from 2<sup>−52</sup> un-coded (not CCA-sound) to 2<sup>−218</sup> i.i.d. (≤ 2<sup>−196</sup> correlated-norm bound — nearly 68 bits past the 2<sup>−128</sup> FO bar). It is standard coding theory, not a golden-ratio trick, and it adds no hardness: security still reduces to Module-LWE. But without it the KEM is not CCA-sound.</div>
+          <div class="stat-num" style="font-size:1.4rem;">≤ 2<sup>−170.4</sup></div>
+          <div class="stat-title">E<sub>8</sub> Gosset lattice reconciliation that earns its place</div>
+          <div class="stat-body">φ-KEM-304 encodes its 39-byte (312-bit) message across 29 stride-29 interleaved E<sub>8</sub> Gosset lattice blocks (d<sub>min</sub><sup>2</sup> = 2 vs. uncoded ℤ<sup>8</sup> d<sub>min</sub><sup>2</sup> = 1; 76-byte derived shared secret). Under its compressed 2,451-byte ciphertext and exact non-i.i.d. trinomial-folded noise accounting (Var = 85.47 at j = 0, 113.78 for j ≥ 1), E<sub>8</sub> nearest-coset decoding bounds the 29-block decryption failure rate to δ ≤ 2<sup>−170.44</sup> (≈ 2<sup>−184.4</sup> marginal) — over 42 bits below the 2<sup>−128</sup> FO soundness bar. Standard lattice coding theory, adding no hardness of its own, yet essential to CCA2 soundness.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4">
           <div class="stat-num">0</div>
           <div class="stat-title">Algebraic assumptions, hash-only mode</div>
-          <div class="stat-body">Prefer the conservative path? Run φSign · φHash · φCipher standalone. No lattice, no curves, no factoring; security rests on symmetric and hash-function assumptions alone (with stateful counter persistence for φSign, and tier-scaled FORS+C as rollback defense-in-depth). The lattice arm is an option, never a requirement.</div>
+          <div class="stat-body">Prefer the conservative path? Run stateful φSign or stateless φSLH-DSA (on either φHash or standard FIPS-202 SHAKE-256) alongside φHash and φCipher standalone. No lattice, no curves, no factoring; security rests on symmetric and hash-function assumptions alone. The lattice arm is an option, never a requirement.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1">
           <div class="stat-num">Drop-in</div>
@@ -1214,7 +1214,7 @@ footer {
         <div class="stat-card reveal reveal-delay-2">
           <div class="stat-num">Native</div>
           <div class="stat-title">Ecosystem-wide integration</div>
-          <div class="stat-body">φQuic (research prototype; ~23.5 MB/s single-core EtM / ~85 MB/s single-core ΘCB3, up to ~688 MB/s multi-core) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
+          <div class="stat-body">φQuic (research prototype; ~25.7 MB/s single-core EtM / ~107.5 MB/s single-core ΘCB3, up to ~989 MB/s multi-core) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.1rem; letter-spacing:.08em; color: var(--accent, #c8a95a);">Quantum Cryptography, Probed Live</div>
@@ -1234,10 +1234,10 @@ footer {
         <span class="tag">Two independent PQ assumptions</span>
         <span class="tag">φKEM (Module-LWE KEM)</span>
         <span class="tag">φDSA (Module-LWE/SIS, shared-field)</span>
-        <span class="tag">Oracle-agile: φSHAKE-W · KP616 · S512X</span>
+        <span class="tag">Oracle-agile: 0x01–0x06 (φSHAKE-W · KP616 · S512X · φHash-XOF)</span>
         <span class="tag">φAKE handshake · forward secrecy</span>
-        <span class="tag">Hybrid KEM + hybrid signature</span>
-        <span class="tag">Hash-based signatures (φSign)</span>
+        <span class="tag">Independent-seed &amp; dual-PRF hybrids</span>
+        <span class="tag">Hash-based signatures (φSign · φSLH-DSA)</span>
         <span class="tag">Hash-only mode: zero algebraic assumptions</span>
         <span class="tag">ctgrind-clean + 0 hardware div</span>
         <span class="tag">OpenSSL 3 provider</span>
@@ -1249,7 +1249,7 @@ footer {
           <span class="badge badge-phi" style="align-self:flex-end">6 mathematical roots · MILP · core-SVP · AlgHash · open review</span>
           <span class="card-label">Technical Reference · Architecture &amp; Proofs</span>
           <h3>Where the Hardness Comes From — Full Hardness Map</h3>
-          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the six mathematical roots, a 13-primitive dependency matrix, axis-by-axis breakdown of φ-KEM-304 and φDSA's four rejection gates, state diagrams and MILP/ablation bounds for φHash and φSHAKE-W, the 64-round AlgHash round schedule and algebraic attack-model table, oracle-ID combiner status (0x01–0x04), ΘCB3 vs. Encrypt-then-MAC, what φ actually contributes, and every check a reviewer can re-run.</p>
+          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the six mathematical roots, a 14-primitive dependency matrix, axis-by-axis breakdown of prime-trinomial φ-KEM-304, φDSA, and Q64.64 φNTRU-DSA, state diagrams and MILP/ablation bounds for φHash and φSHAKE-W, the 84-round (12 + 72) AlgHash round schedule and 505.3-bit algebraic attack-model floor, oracle-ID combiner status (0x01–0x06), dual-mode φSLH-DSA (φHash / SHAKE-256), ΘCB3 TPRP security framing vs. Encrypt-then-MAC, what φ actually contributes, and every check a reviewer can re-run.</p>
           <span class="demo-launch">Read the full hardness map <span aria-hidden="true">→</span></span>
         </a>
         <a class="card demo-card reveal reveal-delay-1" href="demos/cryptography.html">

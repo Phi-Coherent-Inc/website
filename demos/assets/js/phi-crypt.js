@@ -28,7 +28,7 @@
 import { createWasmRuntime, currentVersion } from './phi-wasm-runtime.js';
 import { simdSupported } from '../wasm/phi_crypt_loader.mjs';
 
-const BUILD_DATE = '2026-12-15';
+const BUILD_DATE = '2026-12-18';
 const EXPIRY_DAYS = 90;
 const ALLOWED_HOSTS = new Set([
   'phicoherent.com', 'www.phicoherent.com',
@@ -176,10 +176,11 @@ export const PhiSign = {
   },
 };
 
-// ── φKEM (Module-LWE, φ-KEM-304) + KEM-DEM public-key encryption ────────
+// ── φKEM (prime-trinomial Module-LWE, φ-KEM-304) + KEM-DEM public-key encryption ──
 export const PhiKem = {
   // oracle: 1 = φSHAKE-W (default), 2 = φSHAKE-W XOR KP616,
-  //         3 = φSHAKE-W XOR S512X, 4 = φSHAKE-W XOR KP616 XOR S512X.
+  //         3 = φSHAKE-W XOR S512X, 4 = φSHAKE-W XOR KP616 XOR S512X,
+  //         5 = φHash-XOF,          6 = φSHAKE-W XOR φHash-XOF.
   generateKeypair(oracle = 1) {
     const h = new _module.KemKeypairHandle(oracle | 0);
     return {
