@@ -863,7 +863,7 @@ footer.site-footer {
             <td class="col-std"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7,1.5 A5.5,5.5 0 0,1 7,12.5 Z" fill="currentColor"/></svg><span class="cell-note">SHAKE-256 expands A, s, y</span></td>
           </tr>
           <tr>
-            <td><span class="prim-name">φNTRU-DSA (L521 &amp; F1597)</span><span class="prim-ref">phi-lattice SPEC §14B, ntru_dsa.cpp (zero-float Q36)</span></td>
+            <td><span class="prim-name">φNTRU-DSA (L521 &amp; F1597)</span><span class="prim-ref">phi-lattice SPEC §14B, ntru_dsa.cpp + ntru_dsa_avx2.cpp (zero-float Q36)</span></td>
             <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">NTRU / ModFalcon key secrecy</span></td>
             <td class="col-lattice"><svg class="dot" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span class="cell-note">MSIS / RSIS forgery</span></td>
             <td></td><td></td>
@@ -1020,7 +1020,7 @@ footer.site-footer {
             <td>Module-LWE + <code>FO^⊥</code></td>
             <td>Stateless KEM (IND-CCA2, <code>39 B m → 76 B K</code>)</td>
             <td>NIST 1024: <code>1,568 / 1,568 B</code> (<code>K=32 B</code>)<br>φ-KEM-304: <code>2,730 / 2,451 B</code> (<code>K=76 B</code>)</td>
-            <td><strong>Departure:</strong> Replaces <code>x²⁵⁶ + 1</code> with the prime trinomial <code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code> (<code>k = 7</code>, single column, <code>N = 1,631</code>, <strong>inert <code>q = 7,457</code></strong>), encoding a <code>39 B</code> (<code>312</code>-bit) message across <code>29</code> stride-29 <code>E₈</code> Gosset lattice blocks and deriving a <code>76 B</code> shared secret <code>K</code>. <strong>Gain:</strong> Zero subfields or proper ideals, stronger message-search floor than ML-KEM-1024 (<code>312</code> classical / <code>156</code> Grover bits vs. <code>256 / 128</code>), higher core-SVP margin (<code>396.8 / 360.1</code> primal, <code>379.6 / 344.5</code> dual, <code>354.4 / 321.6</code> after Ducas <code>d4f</code>), and lower failure rate (<code>δ ≤ 2⁻¹⁸⁴·⁴</code>). <strong>Tradeoff:</strong> <code>1.74×</code> public key, <code>1.56×</code> ciphertext, and <code>int64</code> Karatsuba multiplication in place of a mod-<code>q</code> NTT.</td>
+            <td><strong>Departure:</strong> Replaces <code>x²⁵⁶ + 1</code> with the prime trinomial <code>Z₇₄₅₇[x]/(x²³³ − x − 1)</code> (<code>k = 7</code>, single column, <code>N = 1,631</code>, <strong>inert <code>q = 7,457</code></strong>), encoding a <code>39 B</code> (<code>312</code>-bit) message across <code>29</code> stride-29 <code>E₈</code> Gosset lattice blocks and deriving a <code>76 B</code> shared secret <code>K</code>. <strong>Gain:</strong> Zero subfields or proper ideals, stronger message-search floor than ML-KEM-1024 (<code>312</code> classical / <code>156</code> Grover bits vs. <code>256 / 128</code>), higher core-SVP margin (<code>396.8 / 360.1</code> primal, <code>379.6 / 344.5</code> dual, <code>354.4 / 321.6</code> after Ducas <code>d4f</code>), and lower failure rate (<code>δ ≤ 2⁻¹⁸⁴·⁴</code>). <strong>Tradeoff:</strong> <code>1.74×</code> public key, <code>1.56×</code> ciphertext, and a lifted dual-prime <code>(Q₁, Q₂)</code> 512-point zero-padded NTT + Garner CRT trinomial fold (portable <code>int64</code> Karatsuba fallback) in place of a single-modulus mod-<code>q</code> NTT.</td>
           </tr>
           <tr>
             <td><strong>FIPS 204</strong><br><span class="prim-ref">ML-DSA-44 / 65 / 87</span></td>
@@ -1149,8 +1149,8 @@ footer.site-footer {
               <tr>
                 <td>Modulus <code>q</code> &amp; polynomial engine</td>
                 <td><code>q = 3329</code> (<code>v₂(q−1)=8</code>); 7-level NTT splitting into 128 degree-2 ideals</td>
-                <td><strong>Inert prime <code>q = 7,457</code></strong> (<code>R_q ≅ F_{7457^{233}}</code>, Rabin Frobenius proven); exact <code>int64</code> Karatsuba + 2-add trinomial fold + single 44-bit Barrett pass</td>
-                <td>Zero proper ideals and zero zero-divisors in <code>R_q</code>; trades mod-<code>q</code> NTT speed for maximal algebraic indivisibility (AVX2/NEON <code>int64</code> kernels)</td>
+                <td><strong>Inert prime <code>q = 7,457</code></strong> (<code>R_q ≅ F_{7457^{233}}</code>, Rabin Frobenius proven); lifted 512-point Stage-1 pruned dual-prime <code>(Q₁, Q₂)</code> AVX2 Montgomery NTT + 64-bit lazy <code>k = 7</code> inner product + vectorized Garner CRT + 43-bit magic-multiplier trinomial fold (portable <code>int64</code> Karatsuba / NEON fallback)</td>
+                <td>Zero proper ideals and zero zero-divisors in <code>R_q</code>; achieves sub-100 µs Zen 3 <code>encaps</code>/<code>decaps</code> (<code>75 / 93 µs</code> on <code>SHAKE-256</code>; <code>113 / 133 µs</code> on default <code>0x01 φSHAKE-W</code>) without a mod-<code>q</code> ideal split</td>
               </tr>
               <tr>
                 <td>Noise distribution</td>
@@ -1280,7 +1280,7 @@ footer.site-footer {
                 <td>Oracle, fault &amp; constant-time checks</td>
                 <td>Single <code>SHAKE-128 / 256</code>; canonical hint &amp; <code>z</code> checks</td>
                 <td>Six role oracles (<code>DsaRole</code> domains <code>25..48, 77..88</code> across IDs <code>0x01–0x06</code>) with <code>SHAKE-256</code> bulk expansion; runtime <strong>verify-before-release fault self-check</strong>; <code>ctgrind</code> + <code>dudect</code> clean across <code>keygen</code>, <code>deserialize_sk</code>, and <code>sign</code>; <code>0 div/idiv</code> instructions. Wire parsers reject out-of-range responses (<code>‖z‖∞ ≥ γ₁ − β</code>), <code>t₁ &gt; 81,959</code>, malformed hints (index <code>≥ 233</code>, unsorted order, duplicates, or non-zero padding), and poisoned secret keys</td>
-                <td>Key-bound <code>tr</code> cache tag prevents cross-oracle cache poisoning; faulted signing glitches abort before releasing secret-leaking <code>(z, c)</code> pairs (<code>test_fault_injection.cpp</code>)</td>
+                <td>Key-bound <code>tr</code> cache tag prevents cross-oracle cache poisoning while matching known suite oracles in <code>O(1)</code> without probe XOFs; fused 11-way 64-bit lazy Montgomery <code>A·z − c·t₁·2^d</code> warm-verifies in <code>37 µs</code> (<code>SHAKE-256</code>) / <code>69 µs</code> (<code>0x01 φSHAKE-W</code>) on Zen 3; faulted signing glitches abort before releasing secret-leaking <code>(z, c)</code> pairs (<code>test_fault_injection.cpp</code>)</td>
               </tr>
             </tbody>
           </table>
@@ -1369,7 +1369,7 @@ footer.site-footer {
               <tr>
                 <th>Parameter / Axis</th>
                 <th class="col-nist">NIST Draft FIPS 206 (FN-DSA-512 / 1024)</th>
-                <th class="col-phi">φNTRU-DSA-L521 / F1597 (<code>ntru_dsa.cpp</code>)</th>
+                <th class="col-phi">φNTRU-DSA-L521 / F1597 (<code>ntru_dsa.cpp</code> + <code>ntru_dsa_avx2.cpp</code>)</th>
                 <th>Delta &amp; Engineering Tradeoff</th>
               </tr>
             </thead>
@@ -1389,7 +1389,7 @@ footer.site-footer {
               <tr>
                 <td>Arithmetic engine (FPU / Div)</td>
                 <td>Requires exact <strong>IEEE-754 <code>binary64</code></strong> rounding (53-bit mantissa FPU or emulated soft-float) in <code>NTRUSolve</code>, <code>ffLDL*</code>, and <code>ffSampling</code></td>
-                <td><strong>100% zero floating-point</strong> &amp; <strong><code>0</code> hardware integer <code>div / idiv / udiv / sdiv</code></strong> instructions in <code>ntru_dsa.cpp.o</code> (enforced by <code>philattice_zero_div_audit</code>)</td>
+                <td><strong>100% zero floating-point</strong> &amp; <strong><code>0</code> hardware integer <code>div / idiv / udiv / sdiv</code></strong> instructions in <code>ntru_dsa.cpp.o</code> and <code>ntru_dsa_avx2.cpp.o</code> (enforced by <code>philattice_zero_div_audit</code>)</td>
                 <td>Eliminates FPU rounding divergence and subnormal timing traps across x86, ARM, WASM, and enclaves</td>
               </tr>
               <tr>
@@ -1407,8 +1407,8 @@ footer.site-footer {
               <tr>
                 <td>Gaussian GPV sampler (<code>samplerZ</code> vs. <code>sampler_z_q36</code>)</td>
                 <td>Recursive tree <code>ffSampling</code> + variable-iteration CDT / <code>BerExp</code> rejection loop</td>
-                <td>Klein sequential GPV over <code>Q36</code> unit upper-triangular <code>U</code> + FACCT power-of-two scaled <code>sampler_z_q36</code> running a fixed <strong><code>F(8) = 21</code>-draw branchless batch</strong> per coordinate (<code>P(batch miss) ≤ 2⁻³³·⁴</code>)</td>
-                <td>Constant-time signing verified under Valgrind <code>ctgrind</code> + <code>dudect</code>; empirically validated over <code>240,000</code> draws (<code>χ²</code>, KL, Rényi <code>α ∈ {2, 8, ∞}</code>); analytical multi-signature <code>Q36</code> Rényi proof open for review</td>
+                <td>Klein sequential GPV over <code>Q36</code> unit upper-triangular <code>U</code> + FACCT power-of-two scaled <code>sampler_z_q36</code> with precomputed <code>GramTree</code> leaf reciprocals (<code>leaf_inv_2sig2</code>, <code>leaf_k_pow2</code>) running a fixed <strong><code>F(8) = 21</code>-draw branchless batch</strong> per coordinate (<code>P(batch miss) ≤ 2⁻³³·⁴</code>), paired with 2048 / 4096-point dual-prime <code>(Q₁, Q₂)</code> AVX2 NTT + centered <code>int64</code> Garner CRT trinomial products</td>
+                <td>Constant-time signing verified under Valgrind <code>ctgrind</code> + <code>dudect</code> (<code>2.54 / 6.20 ms</code> sign, <code>66 / 86 µs</code> verify on Zen 3); empirically validated over <code>240,000</code> draws (<code>χ²</code>, KL, Rényi <code>α ∈ {2, 8, ∞}</code>); analytical multi-signature <code>Q36</code> Rényi proof open for review</td>
               </tr>
               <tr>
                 <td>Salt width &amp; context framing</td>
@@ -1512,7 +1512,7 @@ compress u to mod 1597, v to mod 89</div>
 
       <div class="spec-card">
         <h3>Decapsulation</h3>
-        <div class="code-block">w = v − sᵀ·u   <span class="c-dim">(Karatsuba int64 + trinom fold)</span>
+        <div class="code-block">w = v − sᵀ·u   <span class="c-dim">(dual-prime NTT / Karatsuba + fold)</span>
   = Encode_E8_Stride29(m₃₉) + (eᵀr − sᵀe₂ + e₃)
 m′ = 29× E₈ Gosset decode(w) <span class="c-dim">(stride-29, WHT + Wagner)</span>
 re-encrypt, compare in constant time,
@@ -1765,7 +1765,7 @@ restart unless all four gates hold</div>
       <code>1,184 B</code> fixed sig) and <strong><code>PHI_NTRU_F1597</code></strong>
       (<code>p = F(17) = 1,597</code>, Rank-1 <code>d = 1</code>, <code>q = 65,521</code>,
       <code>2,448 B</code> fixed sig). Unlike IEEE-754 floating-point Falcon implementations,
-      <code>ntru_dsa.cpp</code> executes <strong>100% in exact integer and fixed-point arithmetic
+      <code>ntru_dsa.cpp</code> and <code>ntru_dsa_avx2.cpp</code> execute <strong>100% in exact integer and fixed-point arithmetic
       (<code>Q36</code>)</strong> with zero floating-point instructions and zero hardware division instructions
       (<code>phi-lattice SPEC §14B</code>).
     </p>
@@ -1819,8 +1819,11 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
       direct <code>Q36</code> Gram-Cholesky Klein sequential GPV sampler stabilized by
       <strong>Schur-Cholesky Duality</strong> (<code>S = q² · D_top⁻¹ ⇒ U₂₂ = P_rev · U_D⁻ᵀ · P_rev</code>).
       Two operational caveats are documented in <code>docs/SECURITY.md</code>. First, while <code>ntru_dsa::sign</code>
-      and expanded <code>deserialize_sk</code> (which verifies the exact Bézout determinant identity and
-      <code>F_top·h ≡ g mod q</code> via branchless Karatsuba) pass Valgrind <code>ctgrind</code>, pinned
+      (accelerated via precomputed <code>GramTree</code> leaf reciprocals and 2048 / 4096-point dual-prime <code>(Q₁, Q₂)</code>
+      AVX2 Montgomery NTT + centered <code>int64</code> Garner CRT trinomial products: <code>2.54 / 6.20 ms</code> sign and
+      <code>66 / 86 µs</code> verify on Ryzen 9 5900XT) and expanded <code>deserialize_sk</code> (which retains branchless
+      <code>int64</code> Karatsuba on the exact Bézout determinant identity so adversarial <code>int16</code> inputs cannot wrap
+      mod <code>Q₁Q₂</code>, alongside checking <code>F_top·h ≡ g mod q</code>) pass Valgrind <code>ctgrind</code>, pinned
       <code>dudect</code>, and a verify-before-release fault self-check, <code>ntru_dsa::keygen</code> and seed-mode
       <code>deserialize_sk</code> run variable-time 60-bit Montgomery CRT, binary XGCD, and 128-bit <code>Q24</code>
       Babai reduction—so key generation should run offline and deploy expanded secret keys. Second, pure mode
@@ -1854,11 +1857,11 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
       </div>
 
       <div>
-        <h3 style="font-size:15.5px; margin-bottom:14px;">One round, repeated 21 times <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §4.1, phi_hash.cpp</span></h3>
+        <h3 style="font-size:15.5px; margin-bottom:14px;">One round, repeated 21 times <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §4.1, phi_hash.cpp + phi_hash_perm_avx2.cpp</span></h3>
         <ol class="round-steps">
           <li><strong>SubBytes</strong> on all 273 bytes: <code>x⁻¹</code> in <code>GF(2⁸)</code>, then an affine map. Equal to the AES S-box XOR <code>0x66</code>: differential uniformity 4, max Walsh 32, degree 7.</li>
           <li><strong>Golden twist.</strong> Row <code>i</code> rotates left by <code>twist[r][i]</code>. In every round the 13 offsets are distinct mod 21, so a column's bytes go to 13 different columns.</li>
-          <li><strong>MixColumns.</strong> Every 13-byte column is multiplied by the <code>13×13</code> Cauchy MDS matrix shared with φCipher, branch number 14.</li>
+          <li><strong>MixColumns.</strong> Every 13-byte column is multiplied by the <code>13×13</code> Cauchy MDS matrix shared with φCipher, branch number 14 (evaluated in ~<code>1.42–1.46 µs/perm</code> on Zen 3 via runtime-dispatched 256-bit <code>VAES</code> with <code>inv_ShiftRows</code> fused into the twist, <code>MDS(0x66)</code> folded into round constants, and L1-resident <code>PSHUFB</code> nibble tables; zero secret-indexed loads).</li>
           <li><strong>Round constants.</strong> Each <code>(round, byte)</code> position gets its own constant, so no round commutes with a column rotation.</li>
         </ol>
       </div>
@@ -1962,7 +1965,7 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
       </div>
 
       <div>
-        <h3 style="font-size:15.5px; margin-bottom:14px;">One round, repeated 28 times <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §7d, phishake_w.cpp</span></h3>
+        <h3 style="font-size:15.5px; margin-bottom:14px;">One round, repeated 28 times <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §7d, phishake_w.cpp + phishake_w_avx2.cpp</span></h3>
         <ol class="round-steps">
           <li><strong>S-box</strong> on every cell: <code>a ← A(a⁵⁷)</code>. <code>x⁵⁷</code> is a Kasami power map over <code>GF(2⁷)</code>: almost bent, differential uniformity 2, max Walsh 16, degree 4 (its inverse also degree 4). <code>A</code> is a SHAKE-derived affine map with constant <code>117</code>.</li>
           <li><strong>Twist.</strong> Row <code>r</code> rotates by <code>5r + i</code> in round <code>i</code>.</li>
@@ -2044,7 +2047,7 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
         <h3 style="font-size:15.5px; margin-bottom:14px;">A Poseidon1 / HADES sponge <span class="mono" style="font-weight:400; color:var(--text-dim); font-size:12px;">SPEC §4.1, alg_hash.cpp</span></h3>
         <ol class="round-steps">
           <li><strong>State.</strong> 54 field elements: rate 36, capacity 18 (about 540 bits). The standard digest is 18 elements (72 bytes); in <code>φDSA-ZK</code>, <code>commit_w1</code> squeezes one domain-tagged extension element so <code>c̃</code> is 19 elements (76 bytes).</li>
-          <li><strong>Dense MDS in every round.</strong> <code>M[i][j] = (i − (54 + j))⁻¹ mod q</code>, a Cauchy matrix. This is the original Poseidon layout, not Poseidon2, whose sparse internal matrix is what the "Skipping Class" attack (<code>ePrint 2026/306</code>) works on.</li>
+          <li><strong>Dense MDS in every round.</strong> <code>M[i][j] = (i − (54 + j))⁻¹ mod q</code>, a Cauchy matrix. This is the original Poseidon layout, not Poseidon2, whose sparse internal matrix is what the "Skipping Class" attack (<code>ePrint 2026/306</code>) works on. On the host CPU, <code>alg_hash.cpp</code> evaluates the 56 partial rounds through an algebraically bit-identical precomputed sparse matrix factorization (<code>29,320</code> vs. <code>186,624</code> field multiplies per permutation, running in <code>23.5 µs</code> on Ryzen 9 5900XT alongside zero-division 8-lane AVX2 Montgomery <code>field::ntt</code> at <code>0.78 ms</code> for <code>N = 2¹⁷</code> and <code>O(n²)</code> barycentric <code>field::interpolate</code> at <code>0.73 ms</code> for <code>N = 256</code>).</li>
           <li><strong>Fixed public derivation.</strong> Full rounds derive a constant for every lane <code>(r, l)</code> and partial rounds for lane <code>l = 0</code> only (lanes <code>1..53</code> use <code>0</code>), reducing the first 8 big-endian bytes of <code>phi_hash("phi-alghash:rc" ‖ BE32(r) ‖ BE32(l), q = 0)</code> mod <code>q</code>. The Cauchy matrix does not depend on these constants. <em>Slipway</em> (<code>ePrint 2026/1579</code>) shows that a designer who picks the matrix and the constants together can hide a subspace trail that still passes the standard checks; independent derivation is the defence, though not a proof of immunity.</li>
           <li><strong>Round count (8, 56).</strong> Eq. (5b) of the Poseidon paper needs 54.66 rounds in total at width 54. The designers' margin rule gives <code>(8, 53)</code> at 256 bits, and 56 is the next multiple of 4, which the AIR batching needs.</li>
         </ol>
@@ -2148,56 +2151,59 @@ accept iff ‖(s₁, s₂)‖₂² ≤ β² &amp; canonical Golomb-Rice</div>
             <td><code>0x01</code></td>
             <td>φSHAKE-W <span class="badge-def">default</span></td>
             <td>φSHAKE-W holds</td>
-            <td class="num">901</td>
-            <td class="num">1,185</td>
+            <td class="num">615</td>
+            <td class="num">803</td>
           </tr>
           <tr>
             <td><code>0x02</code></td>
             <td>φSHAKE-W ⊕ KP616 (Keccak-p[1600])</td>
             <td>either half holds</td>
-            <td class="num">1,034</td>
-            <td class="num">1,343</td>
+            <td class="num">749</td>
+            <td class="num">912</td>
           </tr>
           <tr>
             <td><code>0x03</code></td>
             <td>φSHAKE-W ⊕ S512X (SHA-512 MGF1)</td>
             <td>either half holds</td>
-            <td class="num">1,169</td>
-            <td class="num">1,239</td>
+            <td class="num">795</td>
+            <td class="num">949</td>
           </tr>
           <tr>
             <td><code>0x04</code></td>
             <td>all three (φSHAKE-W ⊕ KP616 ⊕ S512X)</td>
             <td>any one half holds</td>
-            <td class="num">1,328</td>
-            <td class="num">1,416</td>
+            <td class="num">926</td>
+            <td class="num">1,037</td>
           </tr>
           <tr>
             <td><code>0x05</code></td>
             <td>φHash-XOF (<code>0x50 ‖ q ‖ domain ‖ in</code> over <code>PhiXof</code>)</td>
             <td>φHash holds</td>
-            <td class="num">793</td>
-            <td class="num">1,205</td>
+            <td class="num">504</td>
+            <td class="num">879</td>
           </tr>
           <tr>
             <td><code>0x06</code></td>
             <td>φHash-XOF ⊕ φSHAKE-W (dual-field <code>GF(2⁸) ⊕ GF(2⁷)</code>)</td>
             <td>either suite sponge holds</td>
-            <td class="num">1,307</td>
-            <td class="num">1,596</td>
+            <td class="num">913</td>
+            <td class="num">1,166</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="diagram-cap" style="margin-top:10px;">
-      Timings measured on an AMD Ryzen 9 5900XT with AVX2 (<code>phi_bench_kem</code> /
+      Timings measured on an AMD Ryzen 9 5900XT (Zen 3, AVX2 + VAES, <code>-O3</code>; <code>phi_bench_kem</code> /
       <code>phi_bench_dsa</code> over prime-trinomial <code>R₂₃₃</code>, including 1-column
       <code>39 B m → 76 B K</code> <code>φ-KEM-304</code> and verify-before-release signing self-checks;
-      φKEM encaps / decaps measure <code>185 / 217 µs</code> on default <code>0x01</code>,
-      <code>186 / 225 µs</code> on <code>0x05</code>, and <code>244 / 284 µs</code> on <code>0x06</code>,
-      and φDSA warm verify measures <code>116–158 µs</code>).
-      For comparison, φDSA on plain SHAKE-256 signs in <code>858 µs</code> mean (<code>609 µs</code> median)
-      and warm-verifies in <code>74 µs</code>. <code>φNTRU-DSA</code> uses the same six IDs across domains
+      φKEM encaps / decaps measure <code>113 / 133 µs</code> on default <code>0x01</code>,
+      <code>111 / 130 µs</code> on <code>0x05</code>, and <code>166 / 187 µs</code> on <code>0x06</code>,
+      while φDSA median sign measures <code>689–915 µs</code> and warm verify measures <code>69–111 µs</code>).
+      For comparison, on plain SHAKE-256 (<code>philattice_harness</code> / <code>phi_bench_dsa</code>),
+      <code>φ-KEM-304</code> runs <code>177 / 75 / 93 µs</code> (<code>keygen / encaps / decaps</code>),
+      <code>φDSA</code> signs in <code>533–561 µs</code> mean (<code>371–394 µs</code> median) and warm-verifies in
+      <code>37 µs</code>, and <code>φNTRU-DSA</code> (<code>L521 / F1597</code>) signs in <code>2.54 / 6.20 ms</code>
+      and verifies in <code>66 / 86 µs</code>. <code>φNTRU-DSA</code> uses the same six IDs across domains
       <code>49..64, 89..96</code>.
     </p>
 
@@ -2244,12 +2250,14 @@ AddRoundKey</div>
           round keys once from <code>expand_key(key, 0)</code>. Pre-expanded
           <code>TweakeySchedule</code> instances bind their tier <code>q</code> at expansion (rejecting
           mismatched <code>q</code> in <code>theta_aead_encrypt</code>/<code>decrypt</code> to prevent silent
-          tag truncation) and wipe all round keys via <code>explicit_bzero</code> on destruction. Knowing one
+          tag truncation), cache 32-byte-aligned pre-unpacked round-key rows (<code>rk_rows</code>) for zero-unpack
+          2-block <code>VAES</code> + 19.5 KB L1D-resident <code>PSHUFB</code> MDS execution, and wipe all round keys
+          via <code>explicit_bzero</code> on destruction. Knowing one
           round key still gives all of them for that block, as in AES, and no formal related-key or
           related-subkey analysis exists; the pre-hashing, the per-block counter and the distinct round
           constants are design intent, not analysed defences (<code>SPEC §5.5</code>).
         </p>
-        <div class="card-foot">phi_cipher.cpp + phi_cipher_avx2.cpp · ctgrind-clean · 0 hardware div</div>
+        <div class="card-foot">phi_cipher.cpp + phi_cipher_avx2.cpp (AVX2 / VAES) · ctgrind-clean · 0 hardware div</div>
       </div>
 
       <div class="spec-card">
@@ -2292,13 +2300,13 @@ Stateful (compact):    3 layers × height 7 = 2²¹
           <tr>
             <td><code>aead_encrypt</code><br><span class="prim-ref">encrypt-then-MAC</span></td>
             <td>A 21-byte IV from the OS on every call. Fresh encryption and MAC subkeys per message through φHash. The tag is φHash over the AAD and ciphertext, and it is verified before any decryption or padding check</td>
-            <td><code>23.5 MB/s</code> single-core · <code>51.4 MB/s</code> multi-core (raw positional CTR without MAC: <code>37.4 / 437 MB/s</code>)</td>
+            <td><code>25.7 MB/s</code> single-core · <code>60.3 MB/s</code> multi-core (raw positional CTR without MAC: <code>40.1 / 492 MB/s</code>)</td>
             <td>Ciphertext is padded to whole 273-byte blocks; throughput is bounded by the serial φHash MAC</td>
           </tr>
           <tr>
             <td><code>theta_aead_encrypt</code><br><span class="prim-ref">ΘCB3, single pass</span></td>
             <td>The 13-round SPN made tweakable with a 29-byte tweak (21-byte nonce, 7-byte block index, 1-byte domain tag), run in the OCB3 pattern. The tag is one more cipher call on a checksum. No ciphertext expansion</td>
-            <td><code>85.3 MB/s</code> single-core · <code>688 MB/s</code> multi-core (<code>PhiChaCha14</code> stream core: <code>5.0 GB/s</code> 1T)</td>
+            <td><code>107.5 MB/s</code> single-core (<code>95.4 MB/s</code> dec; <code>9.6 / 9.0 µs</code> at 64 B) · <code>834–989 MB/s</code> multi-core (<code>PhiChaCha14</code> stream core: <code>5.4 GB/s</code> 1T)</td>
             <td>No proven beyond-birthday bound, and unrestricted dense multi-byte TPRP analysis remains open. Not nonce-misuse resistant, so the nonce is drawn internally; at most <code>2⁵⁶</code> blocks per message</td>
           </tr>
         </tbody>
@@ -2598,11 +2606,15 @@ Stateful (compact):    3 layers × height 7 = 2²¹
       <code>tools/cryptanalysis/sat_cico_attack.py</code>,
       <code>tools/cryptanalysis/verify_mutation_kills.py</code>;
       <code>include/phi_crypt/core/constants.hpp</code>, <code>hash/phi_hash.hpp</code>,
-      <code>hash/phishake_w.hpp</code>, <code>sign/phi_sign.hpp</code>, <code>proof/alg_hash.hpp</code>,
-      <code>cipher/phi_cipher.cpp</code>, <code>kdf/phi_kdf.cpp</code>, <code>pqc/kem_oracle.cpp</code>,
+      <code>hash/phi_hash_perm_avx2.cpp</code>, <code>hash/phishake_w.hpp</code>,
+      <code>hash/phishake_w_avx2.cpp</code>, <code>sign/phi_sign.hpp</code>, <code>proof/field.cpp</code>,
+      <code>proof/alg_hash.hpp</code>, <code>cipher/phi_cipher.cpp</code>,
+      <code>cipher/phi_cipher_avx2.cpp</code>, <code>kdf/phi_kdf.cpp</code>, <code>pqc/kem_oracle.cpp</code>,
       <code>pqc/phi_pqc.cpp</code>; <code>phi-lattice SPEC.md</code> §2, §11, §12, §14, §14B to §16,
       <code>docs/SECURITY.md</code>, <code>tools/cryptanalysis/verify_lattice_security.py</code>,
-      <code>core/params.hpp</code>, <code>dsa/dsa.hpp</code>, <code>ntru_dsa/ntru_dsa.hpp</code>.
+      <code>core/params.hpp</code>, <code>core/ring_avx2.cpp</code>, <code>core/zq_ntt_avx2.cpp</code>,
+      <code>dsa/dsa.hpp</code>, <code>dsa/dsa_avx2.cpp</code>, <code>ntru_dsa/ntru_dsa.hpp</code>,
+      <code>ntru_dsa/ntru_dsa_avx2.cpp</code>.
       Lattice figures are core-SVP model estimates. φHash's trail bounds are MILP and SAT results from the
       repository's trail tool; φSHAKE-W's trail bound and MDS check come from standalone verifiers run by hand.
       AlgHash figures are repository-model estimates. Margins are measured distinguishers against the full
