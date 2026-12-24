@@ -1112,7 +1112,7 @@ footer {
         <div class="card reveal reveal-delay-2">
           <span class="card-label">Pillar II</span>
           <h3>Cryptography</h3>
-          <p>A post-quantum cryptographic standard built on two independent assumptions: hash-based (φSign) and lattice-based (φKEM · φDSA), with hybrid modes binding both. Quantum-resistant by construction, not by patch. Native across the full stack.</p>
+          <p>A post-quantum cryptographic standard built on two independent assumptions: hash-based (stateless φSLH-DSA) and lattice-based (φKEM · φDSA · φNTRU-DSA), with hybrid modes binding both. Quantum-resistant by construction, not by patch. Native across the full stack.</p>
         </div>
         <div class="card reveal reveal-delay-3">
           <span class="card-label">Pillar III</span>
@@ -1179,17 +1179,17 @@ footer {
         <div class="stat-card reveal reveal-delay-1">
           <div class="stat-num">2</div>
           <div class="stat-title">Independent post-quantum assumptions</div>
-          <div class="stat-body">Two unrelated foundations, built co-equally: hash target-collision and preimage resistance (stateful φSign and dual-mode stateless φSLH-DSA on φHash or SHAKE-256), <em>and</em> prime-trinomial Module-LWE/SIS &amp; NTRU (φKEM · φDSA · φNTRU-DSA). Independent-seed and dual-PRF hybrids bind both legs without a single-point KDF bottleneck, surviving the loss of either assumption.</div>
+          <div class="stat-body">Two unrelated foundations, built co-equally: hash target-collision and preimage resistance (stateless φSLH-DSA — the sole canonical phi::sign — on φHash or SHAKE-256), <em>and</em> prime-trinomial Module-LWE/SIS &amp; NTRU (φKEM · φDSA · φNTRU-DSA). Independent-seed and dual-PRF hybrids bind both legs without a single-point KDF bottleneck, surviving the loss of either assumption.</div>
         </div>
         <div class="stat-card reveal reveal-delay-2">
           <div class="stat-num">φCrypt</div>
           <div class="stat-title">Unified cryptographic standard</div>
-          <div class="stat-body">One coherent family: signatures (φSign · φSLH-DSA · φDSA · φNTRU-DSA), key encapsulation (φKEM), public-key encryption (KEM-DEM), and a mutually-authenticated, forward-secret handshake (φAKE). Derived from ℤ[φ] arithmetic, not assembled.</div>
+          <div class="stat-body">One coherent family: signatures (stateless φSLH-DSA · φDSA · φNTRU-DSA), key encapsulation (φKEM), public-key encryption (KEM-DEM), and a mutually-authenticated, forward-secret handshake (φAKE). Derived from ℤ[φ] arithmetic, not assembled.</div>
         </div>
         <div class="stat-card reveal reveal-delay-3">
           <div class="stat-num">φKEM·φDSA</div>
           <div class="stat-title">Prime-trinomial lattice arm held to a computed estimate</div>
-          <div class="stat-body">A Module-LWE KEM (φKEM) and Module-LWE/SIS signature (φDSA) over Galois-maximal Fibonacci prime trinomials x<sup>233</sup> − x − 1 (Gal = S<sub>233</sub>, zero proper subfields, verified modular factorizations) — judged by a calibrated core-SVP/BKZ estimator. φ-KEM-304 ("304" names the lattice-sizing bar; inert q = 7,457, k = 7) estimates at ≈360.1-bit primal / ≈344.5-bit dual quantum core-SVP (≈321.6-bit Ducas d4f), with per-key oracle agility (<code>0x01</code>–<code>0x06</code>: φSHAKE-W default, KP616/S512X combiners, or φHash-XOF). φDSA (q = 1,342,832,641, k = l = 10, η = 7) estimates at ≈258.4-bit quantum Strong-UF MSIS and ≈260.0-bit MLWE (≈240.0-bit d4f). Native lattice, Q64.64 φNTRU-DSA, φSign, φSLH-DSA, and cipher/AEAD paths are Valgrind <code>ctgrind</code>-verified with explicit secret zeroization and zero hardware division instructions.</div>
+          <div class="stat-body">A Module-LWE KEM (φKEM) and Module-LWE/SIS signature (φDSA) over Galois-maximal Fibonacci prime trinomials x<sup>233</sup> − x − 1 (Gal = S<sub>233</sub>, zero proper subfields, verified modular factorizations) — judged by a calibrated core-SVP/BKZ estimator. φ-KEM-304 ("304" names the lattice-sizing bar; inert q = 7,457, k = 7) estimates at ≈360.1-bit primal / ≈344.5-bit dual quantum core-SVP (≈321.6-bit Ducas d4f), with per-key oracle agility (<code>0x01</code>–<code>0x06</code>: φSHAKE-W default, KP616/S512X combiners, or φHash-XOF). φDSA (q = 1,342,832,641, k = l = 10, η = 7) estimates at ≈258.4-bit quantum Strong-UF MSIS and ≈260.0-bit MLWE (≈240.0-bit d4f). Native lattice, Q64.64 φNTRU-DSA (P1091 · F1597, online expanded-key signing), stateless φSLH-DSA (phi::sign), and cipher/AEAD paths are Valgrind <code>ctgrind</code>-verified with explicit secret zeroization and zero hardware division instructions.</div>
         </div>
         <div class="stat-card reveal reveal-delay-4" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.2rem; letter-spacing:.04em;">Verify-in-proof</div>
@@ -1204,7 +1204,7 @@ footer {
         <div class="stat-card reveal reveal-delay-4">
           <div class="stat-num">0</div>
           <div class="stat-title">Algebraic assumptions, hash-only mode</div>
-          <div class="stat-body">Prefer the conservative path? Run stateful φSign or stateless φSLH-DSA (on either φHash or standard FIPS-202 SHAKE-256) alongside φHash and φCipher standalone. No lattice, no curves, no factoring; security rests on symmetric and hash-function assumptions alone. The lattice arm is an option, never a requirement.</div>
+          <div class="stat-body">Prefer the conservative path? Run stateless φSLH-DSA (the sole canonical phi::sign, on either φHash or standard FIPS-202 SHAKE-256) alongside φHash and φCipher standalone. No lattice, no curves, no factoring; security rests on symmetric and hash-function assumptions alone. The lattice arm is an option, never a requirement.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1">
           <div class="stat-num">Drop-in</div>
@@ -1214,14 +1214,14 @@ footer {
         <div class="stat-card reveal reveal-delay-2">
           <div class="stat-num">Native</div>
           <div class="stat-title">Ecosystem-wide integration</div>
-          <div class="stat-body">φQuic (research prototype; ~25.7 MB/s single-core EtM / ~107.5 MB/s single-core ΘCB3, up to ~989 MB/s multi-core) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
+          <div class="stat-body">φQuic (research prototype; ~19.1 MB/s single-core EtM / ~104.6 MB/s single-core ΘCB3, up to ~840 MB/s multi-core) · φNet · φRPC · φSQLVFS · φZK · φAGI · React Native JSI. Every layer of the stack binds φCrypt natively across storage, RPC, identity, and mobile.</div>
         </div>
         <div class="stat-card reveal reveal-delay-1" style="grid-column: 1 / -1;">
           <div class="stat-num" style="font-size:1.1rem; letter-spacing:.08em; color: var(--accent, #c8a95a);">Quantum Cryptography, Probed Live</div>
           <div class="stat-title">Simulation-probed quantum resistance across the attack surface</div>
           <div class="stat-body">
             Our quantum simulation suite stress-tested φCrypt against the principal known quantum attack vectors.
-            The strongest hash level achieves <strong>304-bit post-Grover preimage security</strong> (bounded by the 616-bit sponge capacity / 308-bit ceiling), past NIST Category 5's quantum floor at the search-exponent level (categories themselves are defined by full gate-count attack costs on AES, so this is an exponent comparison, not a certified category claim). The fastest tier reaches 116-bit post-Grover, the Category 3 level on the same basis, so Category 5-level deployments use the balanced tier or higher.
+            The strongest hash level achieves <strong>304-bit post-Grover preimage security</strong> (bounded by the 616-bit sponge capacity / 308-bit ceiling), past NIST Category 5's quantum floor at the search-exponent level (categories themselves are defined by full gate-count attack costs on AES, so this is an exponent comparison, not a certified category claim). With the non-cryptographic q = 0 (29 B) tier retired for cryptography (<code>PHI_CRYPTO_Q_MIN = 1</code>), even the minimum cryptographic tier (q = 1, 47 B) reaches <strong>188-bit post-Grover preimage and collision security</strong> — well past NIST Category 5's 128-bit quantum search-exponent floor across every cryptographic tier (q ∈ [1, 3]).
             Simon's algorithm and QFT period-finding, run live in the demo on a small truncation of φHash, find no hidden period, each with a positive control that recovers a planted period so the null result has teeth. This is a design-level, small-instance probe; full-scale resistance is an analytic argument, not a small-qubit experiment.
             Under a surface-code fault-tolerant resource model (distance d=17, Heron R2-class physical error rate, 10<sup>4</sup> T-gates/s), a full-scale Grover preimage attack on the strongest tier is estimated at <strong>~1.05 million physical qubits</strong> and <strong>~10<sup>85</sup> years</strong>.
             The lattice arm reduces to <strong>Module-LWE (φKEM)</strong> and <strong>Module-LWE/SIS (φDSA)</strong>; its parameters are held to a <strong>computed core-SVP / BKZ estimate</strong>, not to test vectors.
@@ -1237,11 +1237,11 @@ footer {
         <span class="tag">Oracle-agile: 0x01–0x06 (φSHAKE-W · KP616 · S512X · φHash-XOF)</span>
         <span class="tag">φAKE handshake · forward secrecy</span>
         <span class="tag">Independent-seed &amp; dual-PRF hybrids</span>
-        <span class="tag">Hash-based signatures (φSign · φSLH-DSA)</span>
+        <span class="tag">Stateless hash-based signatures (φSLH-DSA)</span>
         <span class="tag">Hash-only mode: zero algebraic assumptions</span>
         <span class="tag">ctgrind-clean + 0 hardware div</span>
         <span class="tag">OpenSSL 3 provider</span>
-        <span class="tag">Past NIST Cat 5 search bar (tier 1+)</span>
+        <span class="tag">≥ 188-bit post-Grover floor across all crypto tiers (q ∈ [1, 3])</span>
         <span class="tag">AGPL + commercial license</span>
       </div>
       <div class="demo-grid" style="margin-top:30px;">
@@ -1249,7 +1249,7 @@ footer {
           <span class="badge badge-phi" style="align-self:flex-end">6 mathematical roots · MILP · core-SVP · AlgHash · open review</span>
           <span class="card-label">Technical Reference · Architecture &amp; Proofs</span>
           <h3>Where the Hardness Comes From — Full Hardness Map</h3>
-          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the six mathematical roots, a 14-primitive dependency matrix, axis-by-axis breakdown of prime-trinomial φ-KEM-304, φDSA, and Q64.64 φNTRU-DSA, state diagrams and MILP/ablation bounds for φHash and φSHAKE-W, the 84-round (12 + 72) AlgHash round schedule and 505.3-bit algebraic attack-model floor, oracle-ID combiner status (0x01–0x06), dual-mode φSLH-DSA (φHash / SHAKE-256), ΘCB3 TPRP security framing vs. Encrypt-then-MAC, what φ actually contributes, and every check a reviewer can re-run.</p>
+          <p>The complete technical breakdown of phi-crypt-cpp and phi-lattice-cpp: the six mathematical roots, a 14-primitive dependency matrix, axis-by-axis breakdown of prime-trinomial φ-KEM-304, φDSA, and Q64.64 inert-field φNTRU-DSA (P1091 / F1597, expanded <code>PNTD\x02</code> online custody), state diagrams and MILP/ablation bounds for φHash (q ≥ 1, ≥ 188-bit post-Grover floor) and φSHAKE-W, the 84-round (12 + 72) AlgHash round schedule and 505.3-bit algebraic attack-model floor, oracle-ID combiner status (0x01–0x06), stateless-only dual-mode φSLH-DSA (φHash / SHAKE-256), proven ΘCB3 13-round dense chosen-tweak (≥ 78 active S-boxes / 2<sup>−468</sup>) and 2-round Parseval hull (≤ 2<sup>−198</sup>) bounds vs. Encrypt-then-MAC, what φ actually contributes, and every check a reviewer can re-run.</p>
           <span class="demo-launch">Read the full hardness map <span aria-hidden="true">→</span></span>
         </a>
         <a class="card demo-card reveal reveal-delay-1" href="demos/cryptography.html">
